@@ -112,6 +112,9 @@ if (!CFG.equipe && !CFG.previa && /[?&]equipe(?=[=&]|$)/.test(location.search)) 
 #hora{background:var(--tinta);color:var(--fundo)}
 #hora .miolo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 32px;padding-block:14px}
 #hora b{font-weight:600}
+#hora p:empty{display:none}
+.quadro main{min-height:100vh;display:flex;flex-direction:column}
+.quadro #agora{flex:1 0 auto}
 </style>
 <section id="agora" aria-labelledby="t1">
   <svg id="cena" aria-hidden="true"></svg>
@@ -124,7 +127,7 @@ if (!CFG.equipe && !CFG.previa && /[?&]equipe(?=[=&]|$)/.test(location.search)) 
     <p id="selo" hidden></p>
   </div>
 </section>
-<section id="hora" aria-label="Hora das medições">
+<section id="hora" aria-label="Avisos sobre a medição" hidden>
   <div class="miolo"><p id="oficial"></p><p id="apoio"></p></div>
 </section>
 
@@ -287,7 +290,9 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
       <output id="leitura">Toque no gráfico para ver cada hora</output>
     </div>
     <svg id="curva" role="img" tabindex="0" aria-label="Gráfico do nível do rio"></svg>
+<!--equipe-->
     <p id="nota"></p>
+<!--/equipe-->
     <p id="chuva"></p>
     <details><summary>Ver em tabela</summary>
       <table><thead><tr><th scope="col">Quando</th><th scope="col">Nível</th><th scope="col">Situação</th></tr></thead><tbody id="linhas"></tbody></table>
@@ -366,14 +371,15 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
 <!--/equipe-->
 
 <style>
-#fontes{font-size:16px}
-#fontes .miolo{display:grid;gap:14px 56px}
-#fontes h2{font-size:30px}
-#fontes a,.fonte a{color:inherit}
-@media(min-width:800px){#fontes .miolo{grid-template-columns:1fr 1fr}#fontes h2{grid-column:1/-1}}
+#rodape{font-size:16px}
+#rodape .miolo{display:grid;gap:14px 56px}
+#rodape h2{font-size:30px}
+#rodape a,.fonte a{color:inherit}
+@media(min-width:800px){#rodape .miolo{grid-template-columns:1fr 1fr}#rodape h2{grid-column:1/-1}}
 </style>
-<footer class="banda" id="fontes">
+<footer class="banda" id="rodape">
   <div class="miolo">
+<!--equipe-->
     <h2>De onde vêm os números</h2>
     <div>
       <p style="margin-bottom:10px">O número grande é sempre a leitura mais nova das duas estações, na régua do SACE.</p>
@@ -383,7 +389,10 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
     <div>
       <p><b>Cotas:</b> atenção 9,40 m, alerta 10,20 m, inundação 11,00 m.</p>
       <p style="margin-top:10px"><b>Cores:</b> verde, amarelo, laranja e vermelho, como na norma internacional de alertas (ISO 22324) e nos avisos da Defesa Civil RS.</p>
-      <p style="margin-top:10px"><b>Alertas oficiais em vigor:</b> <a href="https://prepara.rs.gov.br/elnino">prepara.rs.gov.br/elnino</a>.</p>
+    </div>
+<!--/equipe-->
+    <div>
+      <p><b>Alertas oficiais em vigor:</b> <a href="https://prepara.rs.gov.br/elnino">prepara.rs.gov.br/elnino</a>.</p>
       <p style="margin-top:10px" id="legal">Este app não substitui as ordens da Defesa Civil.</p>
     </div>
   </div>
@@ -396,6 +405,7 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
 const $ = id => document.getElementById(id);
 const publico = /^https?:/.test(CFG.url);
 const SITE = publico ? CFG.url : '';
+const POVO = !CFG.equipe && !CFG.previa;   // página do público: não cita a origem dos números, só a equipe vê
 const NOMES = {normal:'Normal', atencao:'Atenção', alerta:'Alerta', inundacao:'Inundação', semdado:'Sem medição recente'};
 const CORES = {
   /* a água muda de cor com o nível: azul, amarelo, laranja, vermelho */
@@ -527,25 +537,40 @@ function topo() {
     $('rel').textContent = v ? `A última medição foi ${metros(v[1])} m, às ${hora(v[0])} de ${data(v[0])}, ${ha(ag - v[0])}. O rio pode ter mudado.` : 'Nenhuma medição chegou ainda.';
     $('tend').textContent = 'Em perigo, ligue 193.';
   }
-  const outra = (nome, p) => `<b>${nome}:</b> ` + (p && ag - p[0] <= VALE ? `${metros(p[1])} m às ${hora(p[0])} de ${dia(p[0], ag)}` : p ? `sem leitura desde ${hora(p[0])} de ${dia(p[0], ag)}` : 'sem leitura agora');
-  $('oficial').innerHTML = !u ? '<b>Sem leitura nas últimas 3 horas</b>'
-    : `<b>${E.caso === 'ok' ? 'Estação mais atualizada' : 'Leitura na tela'}:</b> ` + (E.fonte === 'defesa' ? 'Defesa Civil RS, na régua do SACE' : 'SACE, medição oficial');
-  $('apoio').innerHTML = !u ? ''
-    : E.caso === 'sace_travou' ? `<b>O SACE repete ${metros(us[1])} m enquanto o rio anda.</b> Confirme com a Defesa Civil.`
-    : E.caso === 'defesa_travou' ? (E.fonte === 'sace' ? '<b>A estação da Defesa Civil RS travou.</b> Vale a medição do SACE.' : '<b>Esta estação travou e o SACE não mediu.</b> Confirme com a Defesa Civil.')
-    : E.caso === 'diferem' ? (E.fonte === 'sace' ? `<b>As duas estações não batem:</b> a Defesa Civil RS marca ${metros(uf[1])} m às ${hora(uf[0])}. Na dúvida, considere o nível mais alto.`
-      : '<b>Confirme com a Defesa Civil:</b> na última comparação, esta estação não bateu com o SACE.')
-    : E.fonte === 'defesa' ? outra('SACE, medição oficial', us) : outra('Defesa Civil RS', uf);
-  if (!rede) $('apoio').innerHTML += ' <b>Você está sem internet. Este é o último dado recebido.</b>';
+  const semRede = rede ? '' : ' <b>Você está sem internet. Este é o último dado recebido.</b>';
+  // público: só fala quando há algo a avisar, sem dizer de onde vem o número
+  $('oficial').innerHTML = '';
+  $('apoio').innerHTML = ((!u ? '' : E.caso === 'sace_travou' ? '<b>Um dos dois medidores travou.</b> O número vem do outro. Na dúvida, confirme com a Defesa Civil.'
+    : E.caso === 'defesa_travou' ? (E.fonte === 'sace' ? '<b>Um dos dois medidores travou.</b> O número vem do outro.' : '<b>O medidor pode ter travado.</b> Confirme com a Defesa Civil antes de decidir.')
+    : E.caso === 'diferem' ? (E.fonte === 'sace' ? `<b>Os dois medidores não batem:</b> o outro marca ${metros(uf[1])} m às ${hora(uf[0])}. Na dúvida, considere o nível mais alto.`
+      : '<b>Este número pode estar errado.</b> Confirme com a Defesa Civil antes de decidir.') : '') + semRede).trim();
+/*equipe*/
+  if (!POVO) {
+    const outra = (nome, p) => `<b>${nome}:</b> ` + (p && ag - p[0] <= VALE ? `${metros(p[1])} m às ${hora(p[0])} de ${dia(p[0], ag)}` : p ? `sem leitura desde ${hora(p[0])} de ${dia(p[0], ag)}` : 'sem leitura agora');
+    $('oficial').innerHTML = !u ? '<b>Sem leitura nas últimas 3 horas</b>'
+      : `<b>${E.caso === 'ok' ? 'Estação mais atualizada' : 'Leitura na tela'}:</b> ` + (E.fonte === 'defesa' ? 'Defesa Civil RS, na régua do SACE' : 'SACE, medição oficial');
+    $('apoio').innerHTML = !u ? ''
+      : E.caso === 'sace_travou' ? `<b>O SACE repete ${metros(us[1])} m enquanto o rio anda.</b> Confirme com a Defesa Civil.`
+      : E.caso === 'defesa_travou' ? (E.fonte === 'sace' ? '<b>A estação da Defesa Civil RS travou.</b> Vale a medição do SACE.' : '<b>Esta estação travou e o SACE não mediu.</b> Confirme com a Defesa Civil.')
+      : E.caso === 'diferem' ? (E.fonte === 'sace' ? `<b>As duas estações não batem:</b> a Defesa Civil RS marca ${metros(uf[1])} m às ${hora(uf[0])}. Na dúvida, considere o nível mais alto.`
+        : '<b>Confirme com a Defesa Civil:</b> na última comparação, esta estação não bateu com o SACE.')
+      : E.fonte === 'defesa' ? outra('SACE, medição oficial', us) : outra('Defesa Civil RS', uf);
+    $('apoio').innerHTML += semRede;
+  }
+/*/equipe*/
+  $('hora').hidden = !$('oficial').innerHTML && !$('apoio').innerHTML;
   document.title = u ? `${metros(u[1])} m às ${hora(u[0])}, ${NOMES[E.sit].toLowerCase()}: Rio Santa Maria Dom Pedrito` : 'Rio Santa Maria Dom Pedrito: nível de agora';
 }
 
 /* gráfico */
-let G = null;
+let G = null, origem = () => '';
+/*equipe*/
+if (!POVO) origem = p => E.cauda.includes(p) ? ' (Defesa Civil RS)' : '';
+/*/equipe*/
 function serieGrafico() {
   const fim = Math.max(E.us ? E.us[0] : 0, E.uf ? E.uf[0] : 0), ini = fim - horas*3600;
-  const s = E.s.filter(p => p[0] >= ini), cauda = E.cauda.filter(p => p[0] >= ini);
-  return {ini, fim, s, cauda, tudo: s.concat(cauda)};
+  const s = E.s.filter(p => p[0] >= ini), cauda = E.cauda.filter(p => p[0] >= ini), tudo = s.concat(cauda);
+  return POVO ? {ini, fim, s: tudo, cauda: [], tudo} : {ini, fim, s, cauda, tudo};
 }
 function frase() {
   const {tudo} = serieGrafico(); if (tudo.length < 2) { $('frase').textContent = 'Sem histórico para mostrar'; return; }
@@ -587,9 +612,9 @@ function curva() {
 }
 function mira(i) {
   if (!G) return; G.i = Math.max(0, Math.min(G.tudo.length - 1, i));
-  const p = G.tudo[G.i], est = E.cauda.includes(p);
+  const p = G.tudo[G.i];
   $('mira').innerHTML = `<path d="M${G.X(p[0])} ${G.t}V${G.H - G.b}" stroke="var(--tinta)"/><circle cx="${G.X(p[0])}" cy="${G.Y(p[1])}" r="6" fill="var(--tinta)" stroke="var(--fundo)" stroke-width="2"/>`;
-  $('leitura').textContent = `${semana(p[0])} ${data(p[0])}, ${hora(p[0])}: ${metros(p[1])} m${est ? ' (Defesa Civil RS)' : ''}`;
+  $('leitura').textContent = `${semana(p[0])} ${data(p[0])}, ${hora(p[0])}: ${metros(p[1])} m${origem(p)}`;
 }
 $('curva').addEventListener('pointermove', ev => alvo(ev));
 $('curva').addEventListener('pointerdown', ev => alvo(ev));
@@ -606,8 +631,8 @@ $('periodo').addEventListener('click', ev => {
 function tabela() {
   const marco = p => { const q = partes(p[0]); return q.minute === '00' && +q.hour%3 === 0; }, us = ult(E.s), v = E.s.filter(marco);
   if (us && (!v.length || ult(v)[0] !== us[0])) v.push(us);
-  const novas = E.cauda.filter(p => marco(p) || p === E.u); v.push(...novas);
-  $('linhas').innerHTML = v.reverse().map(p => `<tr><td>${semana(p[0])} ${data(p[0])}, ${hora(p[0])}${novas.includes(p) ? ' (Defesa Civil RS)' : ''}</td><td>${metros(p[1])} m</td><td>${NOMES[situ(p[1])]}</td></tr>`).join('');
+  v.push(...E.cauda.filter(p => marco(p) || p === E.u));
+  $('linhas').innerHTML = v.reverse().map(p => `<tr><td>${semana(p[0])} ${data(p[0])}, ${hora(p[0])}${origem(p)}</td><td>${metros(p[1])} m</td><td>${NOMES[situ(p[1])]}</td></tr>`).join('');
 }
 
 /*equipe*/
@@ -817,13 +842,13 @@ function mostra() {
   P = ex === 'placa' ? {id:'exemplo', nome:'Placa de exemplo', cota_cm:1150} : PONTOS.find(p => p.id === new URLSearchParams(location.search).get('p')) || null;
   topo(); heroi(); placa(); ajuda(); preparaAcao(); frase(); curva(); tabela();
   $('selo').hidden = !(ex || CFG.teste); $('selo').textContent = ex ? 'Exemplo, não é a situação real' : 'Versão de teste';
-  const g = serieGrafico(); $('nota').textContent = !g.cauda.length ? 'Medições do SACE a cada 15 minutos.' : g.s.length ? 'Linha cheia: SACE. Pontilhado no fim: estação da Defesa Civil RS, mais atualizada.' : 'Leituras da estação da Defesa Civil RS, na régua do SACE.';
-  const c = d.sace; $('chuva').textContent = !ex && c.chuva24 !== null && c.chuva24 !== undefined ? `Choveu ${String(c.chuva72).replace('.',',')} mm em três dias na estação, ${String(c.chuva24).replace('.',',')} mm nas últimas 24 horas.` : '';
-  $('altitude').textContent = !ex && d.defesa.altitude_m ? `Altitude da água na estação: ${String(d.defesa.altitude_m).replace('.',',')} m às ${hora(d.defesa.medido_em)} de ${data(d.defesa.medido_em)}.` : '';
+  const c = d.sace; $('chuva').textContent = !ex && c.chuva24 !== null && c.chuva24 !== undefined ? `Choveu ${String(c.chuva72).replace('.',',')} mm em três dias${POVO ? '' : ' na estação'}, ${String(c.chuva24).replace('.',',')} mm nas últimas 24 horas.` : '';
   $('passos').innerHTML = FAZER[E.sit].map(t => `<li>${t}</li>`).join('');
   $('volta').hidden = !(E.sit === 'inundacao' || E.s.concat(E.cauda).some(p => p[1] >= 1100));
   $('zap').href = 'https://wa.me/?text=' + encodeURIComponent(mensagem());
 /*equipe*/
+  const g = serieGrafico(); $('nota').textContent = !g.cauda.length ? 'Medições do SACE a cada 15 minutos.' : g.s.length ? 'Linha cheia: SACE. Pontilhado no fim: estação da Defesa Civil RS, mais atualizada.' : 'Leituras da estação da Defesa Civil RS, na régua do SACE.';
+  $('altitude').textContent = !ex && d.defesa.altitude_m ? `Altitude da água na estação: ${String(d.defesa.altitude_m).replace('.',',')} m às ${hora(d.defesa.medido_em)} de ${data(d.defesa.medido_em)}.` : '';
   estacoes(); carta();
 /*/equipe*/
 }
@@ -855,10 +880,10 @@ fetch('pontos.json').then(r => r.json()).then(l => { PONTOS = l;
 /*/equipe*/
   if (E) mostra(); }).catch(() => {});
 /*equipe*/
-$('codigo').textContent = `<iframe src="${publico ? SITE : 'https://ENDERECO-DO-SITE/'}?quadro" title="Rio Santa Maria Dom Pedrito" style="width:100%;height:780px;border:0"></iframe>`;
+$('codigo').textContent = `<iframe src="${publico ? SITE : 'https://ENDERECO-DO-SITE/'}?quadro" title="Rio Santa Maria Dom Pedrito" style="width:100%;height:720px;border:0"></iframe>`;
 /*/equipe*/
 if (CFG.teste) $('legal').textContent = 'Versão de teste, ainda não validada pela Defesa Civil de Dom Pedrito. Este app não substitui as ordens da Defesa Civil.';
-if (/[?&]quadro/.test(location.search)) { document.body.style.padding = 0; for (const i of ['grafico','fazer','ajuda','acao','partilha','fontes','barra']) $(i).hidden = true; }
+if (/[?&]quadro/.test(location.search)) { document.documentElement.classList.add('quadro'); document.body.style.padding = 0; for (const i of ['grafico','fazer','ajuda','acao','partilha','rodape','barra']) $(i).hidden = true; }
 /*equipe*/
 else {
   $('hora').after($('equipe'));

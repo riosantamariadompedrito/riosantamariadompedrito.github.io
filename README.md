@@ -22,6 +22,7 @@ Qual leitura aparece no site:
 - Se uma estação repete o mesmo número enquanto a outra anda, vale a outra, com aviso.
 - A tendência (subindo, baixando, estável) e o gráfico usam uma linha só: o SACE e, depois da última medição dele, a Defesa Civil acertada pela régua dele.
 - Leitura com mais de 1 hora ganha o aviso "Leitura atrasada". Com mais de 3 horas, o número sai da tela: "Sem medição recente".
+- A página do público não diz de qual estação vem o número. Só avisa, sem citar nomes, quando um medidor trava ou quando os dois não batem. A origem completa aparece na área da equipe, e a fonte vai escrita nas imagens e na legenda para as redes.
 
 A leitura da Defesa Civil é corrigida a cada coleta pela última hora em que as duas estações mediram, para a troca de estação não criar degrau. De 24 a 27/12/2026, ela ficou a até 5 cm da medição do SACE; com o rio acima de 10,20 m, a até 3 cm, mesmo com o SACE 3 horas atrasado.
 

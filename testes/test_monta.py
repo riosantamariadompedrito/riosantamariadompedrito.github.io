@@ -13,6 +13,9 @@ import monta
 
 SO_DA_EQUIPE = ("Baixar imagem", "function carta", "function estacoes", 'id="codigo"', "Área da Defesa Civil", "qrcode.js")
 
+# a página do público não diz de onde vêm os números; a equipe vê
+ORIGEM = ("De onde vêm os números", "sace.sgb.gov.br", "redehidrometeorologica", "Serviço Geológico", "medição oficial", "(Defesa Civil RS)")
+
 
 def abre(tela, senha):
     pega = lambda n: re.search(r"%s:'([^']*)'" % n, tela).group(1)
@@ -38,7 +41,15 @@ class Monta(unittest.TestCase):
             for parte in SO_DA_EQUIPE:
                 self.assertNotIn(parte, publico)
             self.assertIn("Pedir ajuda no WhatsApp", publico)
+            self.assertIn("não substitui as ordens da Defesa Civil", publico)
             self.assertNotIn("{{", publico)
+
+    def test_so_a_equipe_ve_de_onde_vem(self):
+        publico, equipe = self.paginas("")
+        for parte in ORIGEM:
+            self.assertNotIn(parte, publico)
+        for parte in ORIGEM:
+            self.assertIn(parte, equipe)
 
     def test_sem_senha_a_equipe_abre(self):
         _, equipe = self.paginas("")
