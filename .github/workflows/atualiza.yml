@@ -30,7 +30,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.entrega.outputs.page_url }}
+      url: ${{ steps.entrega.outputs.page_url || steps.entrega2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - id: pages
@@ -49,6 +49,13 @@ jobs:
         with:
           path: pronto
       - id: entrega
+        uses: actions/deploy-pages@v5
+        continue-on-error: true      # o GitHub às vezes não acha o arquivo que acabou de receber
+      - name: Espera e tenta entregar de novo
+        if: steps.entrega.outcome == 'failure'
+        run: sleep 20
+      - id: entrega2
+        if: steps.entrega.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
   proxima:
