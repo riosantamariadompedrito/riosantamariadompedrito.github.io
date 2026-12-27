@@ -1,0 +1,78 @@
+name: Atualiza o nível do rio
+
+# Como o site se mantém atualizado:
+# 1. "publica" lê as duas estações e põe o site no ar.
+# 2. "proxima" espera e chama a execução seguinte, sempre no minuto 5 de cada dez.
+# O agendador do GitHub atrasa horas em repositório novo, por isso ele fica só
+# de reserva: recomeça a corrente se ela parar.
+# Para desligar tudo: aba Actions, este fluxo, menu "...", Disable workflow.
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.entrega.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Testa o coletor
+        if: github.event_name == 'push'
+        run: python3 -m unittest testes/test_coleta.py
+      - name: Coleta as medições e monta o site
+        env:
+          ENDERECO: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python3 coletor/monta.py --saida pronto --url "$ENDERECO/" --versao "${GITHUB_SHA::7}"
+          python3 coletor/coleta.py --saida pronto/dados.json --anterior "$ENDERECO/dados.json" --versao "${GITHUB_SHA::7}"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: pronto
+      - id: entrega
+        uses: actions/deploy-pages@v5
+
+  proxima:
+    needs: publica
+    if: ${{ !cancelled() }}        # segue mesmo se uma publicação falhar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: intervalo         # espera de 9 minutos do próprio GitHub, sem ocupar máquina
+    permissions:
+      actions: write
+    steps:
+      - name: Espera o minuto 5 de cada dez e chama a próxima atualização
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: repos/${{ github.repository }}/actions
+        run: |
+          inicio=$(date -d "$(gh api "$R/runs/$GITHUB_RUN_ID" --jq .created_at)" +%s)
+          alvo=$(( inicio + 480 ))
+          alvo=$(( alvo + (900 - alvo % 600) % 600 ))   # minuto 5, 15, 25...: a leitura de 10 em 10 min já chegou
+          falta=$(( alvo - $(date +%s) ))
+          if [ "$falta" -gt 0 ]; then echo "Faltam $falta s"; sleep "$falta"; fi
+          ultima=$(gh api "$R/workflows/atualiza.yml/runs?per_page=1" --jq '.workflow_runs[0].id')
+          if [ "$ultima" = "$GITHUB_RUN_ID" ]; then
+            gh api -X POST "$R/workflows/atualiza.yml/dispatches" -f ref=main
+            echo "Próxima atualização chamada."
+          else
+            echo "Já existe uma execução mais nova; ela continua a corrente."
+          fi

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rio Santa Maria Dom Pedrito: nível de agora</title>
+<meta name="claude:search" content="Página para celular com o nível do rio Santa Maria em Dom Pedrito: situação (normal, atenção, alerta ou inundação), se o rio sobe ou baixa, gráfico de três dias, o que fazer e telefones de emergência. Tem cadastro de aviso por endereço e WhatsApp e imagens prontas para redes sociais. Mostra uma régua de rio sobre fundo colorido. Também chamada de app de enchente ou monitor do rio.">
+<meta name="description" content="Veja agora o nível do rio Santa Maria em Dom Pedrito, se está subindo ou baixando e o que fazer.">
+<meta name="theme-color" content="#14191c">
+<link rel="icon" href="icones/192.png">
+<link rel="apple-touch-icon" href="icones/192.png">
+<!--publico-->
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Rio Santa Maria Dom Pedrito: nível de agora">
+<meta property="og:description" content="Toque para ver a medição de agora, se o rio está subindo ou baixando e o que fazer.">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{URL}}icones/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--/publico-->
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fontes/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fontes/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fontes/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fontes/barlow-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light;--fundo:#fff;--tinta:#14191c;--fraca:#516068;--traco:#cfd8dc;--faixa:#edf1f2;--rio:#1769b5;--campo:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fundo:#121517;--tinta:#eef2f3;--fraca:#a9b6bc;--traco:#39434a;--faixa:#1b2125;--rio:#62adf0;--campo:#0c0f10}}
+:root[data-theme=dark]{color-scheme:dark;--fundo:#121517;--tinta:#eef2f3;--fraca:#a9b6bc;--traco:#39434a;--faixa:#1b2125;--rio:#62adf0;--campo:#0c0f10}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05}
+h2{font-size:clamp(32px,6vw,44px);text-wrap:balance}
+h3{font-size:26px}
+[hidden]{display:none!important}
+.miolo{width:min(1120px,100% - 32px);margin-inline:auto}
+.banda{padding-block:clamp(34px,5vw,60px)}
+.botao,button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:10px 20px;border:2px solid var(--tinta);border-radius:6px;background:var(--tinta);color:var(--fundo);font:600 17px/1.2 Barlow,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button.claro,.botao.claro{background:transparent;color:inherit;border-color:currentColor}
+input,select{width:100%;min-height:50px;padding:10px 12px;border:2px solid var(--fraca);border-radius:6px;background:var(--campo);color:var(--tinta);font:400 17px/1.3 Barlow,system-ui,sans-serif}
+label{display:block;font-weight:600}
+:focus-visible{outline:3px solid var(--rio);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+const CFG = {
+  url: '{{URL}}',              // endereço público do site; vazio na prévia
+  versao: '{{VERSAO}}',         // preenchida na montagem; se mudar, a página aberta recarrega
+  previa: false,               // true: dados congelados e exemplos das outras situações
+  teste: true,                 // mostra "Versão de teste" até a Defesa Civil validar
+  cadastro: true,              // avisar que a água chegou e receber avisos pelo endereço (além do pedido de ajuda)
+  whatsapp: '5553999061692',   // número que recebe os cadastros
+  whatsappNome: 'Defesa Civil de Dom Pedrito',
+  cadastroConfirmado: false    // true quando a Defesa Civil aceitar; antes disso só o pedido de ajuda aparece
+};
+</script>
+</head>
+<body>
+
+<style>
+#previa{background:#14191c;color:#fff;font-size:15px;line-height:1.35}
+#previa .miolo{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-block:10px}
+#previa p{flex:1 1 260px}
+#previa label{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+#previa select{width:auto;min-height:44px;background:#fff;color:#14191c;border-color:#fff}
+</style>
+<aside id="previa" hidden>
+  <div class="miolo">
+    <p id="previa-txt">Prévia com dados reais congelados.</p>
+    <label for="exemplo">Mostrar
+      <select id="exemplo">
+        <option value="">Situação real</option>
+        <option value="normal">Exemplo: normal</option>
+        <option value="atencao">Exemplo: atenção</option>
+        <option value="alerta">Exemplo: alerta</option>
+        <option value="baixando">Exemplo: baixando</option>
+        <option value="semsace">Exemplo: SACE fora do ar</option>
+        <option value="diverge">Exemplo: estações não batem</option>
+        <option value="placa">Exemplo: leitura de uma placa</option>
+        <option value="semdado">Exemplo: as duas fora do ar</option>
+      </select>
+    </label>
+  </div>
+</aside>
+
+<main>
+<style>
+#agora{position:relative;background:var(--chao,#33393d);color:var(--sobre,#fff);min-height:clamp(530px,74vh,640px);overflow:hidden}
+#cena{position:absolute;inset:0;width:100%;height:100%;display:block}
+#agora .txt{position:relative;padding-block:24px 28px}
+#agora h1{font-size:clamp(50px,13vw,92px);max-width:62%}
+#agora h1 span{display:block;font:600 17px/1.25 Barlow,system-ui,sans-serif;margin-bottom:10px}
+#nivel{font:700 clamp(84px,25vw,200px)/.92 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;margin-top:6px;white-space:nowrap}
+#nivel small{font-size:.42em;font-weight:600;letter-spacing:0;margin-left:.08em}
+#atual{margin-top:10px;font-size:clamp(17px,4.5vw,22px);line-height:1.2;font-weight:600;max-width:min(46vw,400px)}
+#atual b{display:block;font:700 clamp(46px,12.4vw,68px)/.96 "Barlow Condensed","Arial Narrow",sans-serif}
+#atual:empty{display:none}
+#rel,#tend{font-size:clamp(18px,4.7vw,24px);line-height:1.28;font-weight:600;max-width:min(46vw,400px)}
+#rel{margin-top:16px}
+#tend{margin-top:14px;display:flex;gap:9px;align-items:flex-start}
+#tend svg{flex:none;width:28px;height:28px;margin-top:1px}
+#selo{display:inline-block;margin-top:14px;padding:3px 9px;border:2px solid currentColor;border-radius:4px;font-size:15px;font-weight:600;max-width:46vw}
+.sem #nivel{font-size:clamp(34px,9vw,56px);white-space:normal;max-width:none;line-height:1.05}
+.sem h1,.sem #rel,.sem #tend{max-width:560px}
+#hora{background:var(--tinta);color:var(--fundo)}
+#hora .miolo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 32px;padding-block:14px}
+#hora b{font-weight:600}
+</style>
+<section id="agora" aria-labelledby="t1">
+  <svg id="cena" aria-hidden="true"></svg>
+  <div class="miolo txt" aria-live="polite">
+    <h1 id="t1"><span>Rio Santa Maria<br>Dom Pedrito</span><i id="sit" style="font-style:normal">Carregando</i></h1>
+    <p id="nivel"></p>
+    <p id="atual" aria-live="off"></p>
+    <p id="rel"></p>
+    <p id="tend"></p>
+    <p id="selo" hidden></p>
+  </div>
+</section>
+<section id="hora" aria-label="Hora das medições">
+  <div class="miolo"><p id="oficial"></p><p id="apoio"></p></div>
+</section>
+
+<style>
+#ajuda .grade{display:grid;gap:14px 56px;margin-top:18px}
+#ligar{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+#ligar a{display:grid;gap:4px;padding:14px 16px;border-radius:8px;background:var(--tinta);color:var(--fundo);text-decoration:none;font-weight:600;line-height:1.2}
+#ligar b{font:700 clamp(48px,14vw,64px)/.95 "Barlow Condensed","Arial Narrow",sans-serif}
+#pede{width:100%;min-height:76px;background:#c3161f;border-color:#c3161f;color:#fff;font:700 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;border-radius:8px;text-align:center}
+#pede-num{margin-top:8px;font-weight:600}
+#pede-diz{font-weight:600;min-height:1.5em}
+#mais{margin-top:4px}
+#mais form{display:grid;gap:14px;padding-top:6px}
+#mais input,#mais select{margin-top:6px}
+#mais label small{font-weight:400;color:var(--fraca)}
+#recado{background:#d8f5cf;color:#10240c;border-radius:4px 16px 16px 16px;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;margin-top:16px}
+#barra{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:1fr 1.5fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--fundo);border-top:1px solid var(--traco)}
+#barra a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;background:var(--tinta);color:var(--fundo);text-decoration:none;font:700 23px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center}
+#barra a+a{background:#c3161f;color:#fff}
+@media(max-width:799px){body{padding-bottom:76px}}
+@media(min-width:800px){#barra{display:none}#ajuda .grade{grid-template-columns:1fr 1fr}}
+</style>
+<section class="banda" id="ajuda">
+  <div class="miolo">
+    <h2>Precisa de ajuda?</h2>
+    <p style="margin-top:8px;max-width:60ch">Se alguém corre perigo, ligue primeiro. A mensagem pode demorar a ser lida.</p>
+    <div class="grade">
+      <div id="ligar">
+        <a href="tel:193"><b>193</b>Ligar para os Bombeiros</a>
+        <a href="tel:190"><b>190</b>Ligar para a Brigada Militar</a>
+      </div>
+      <div>
+        <a class="botao" id="pede" href="https://wa.me/5553999061692?text=PRECISO%20DE%20AJUDA.%20Estou%20em%3A%20" target="_blank" rel="noopener">Pedir ajuda no WhatsApp</a>
+        <p id="pede-num"></p>
+        <p id="pede-diz" role="status"></p>
+        <details id="mais"><summary>Informar endereço e quantas pessoas são</summary>
+          <form id="dados" novalidate>
+            <label for="d-rua">Rua e número<input id="d-rua" autocomplete="street-address" maxlength="90"></label>
+            <label for="d-bairro">Bairro<input id="d-bairro" list="bairros" maxlength="50"></label>
+            <label for="d-pessoas">Quantas pessoas?<input id="d-pessoas" inputmode="numeric" maxlength="4"></label>
+            <label for="d-obs">Alguém com dificuldade para sair? <small>(se quiser)</small><input id="d-obs" maxlength="120"></label>
+            <label for="d-agua">Até onde a água está?<select id="d-agua"><option value="">Escolha</option><option>Ainda não chegou</option><option>Chegou na rua</option><option>Chegou no pátio</option><option>Entrou em casa</option></select></label>
+          </form>
+        </details>
+        <p id="recado" aria-label="Mensagem que será enviada"></p>
+        <p class="fonte">Sua localização e seu endereço seguem só na sua mensagem. Este app não guarda nada.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#ponto{background:#fff;color:#14191c;border-bottom:1px solid var(--traco)}
+#ponto .miolo{padding-block:18px;display:grid;gap:2px;font-size:19px;line-height:1.35}
+#ponto b{font:700 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+#escolhas{display:grid;gap:10px;margin-top:20px;border:0;padding:0;margin-inline:0}
+#escolhas label{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 18px;border:2px solid var(--tinta);border-radius:8px;font:700 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;cursor:pointer}
+#escolhas input{appearance:none;flex:none;width:24px;min-height:0;height:24px;padding:0;border:3px solid currentColor;border-radius:50%;background:transparent;color:inherit;margin:0}
+#escolhas label.sim{background:var(--tinta);color:var(--fundo)}
+#escolhas input:checked{background:radial-gradient(circle,currentColor 0 6px,transparent 7px)}
+#escolhas label:focus-within{outline:3px solid var(--rio);outline-offset:3px}
+#escolhas input:focus-visible{outline:0}
+#urgente{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:#c3161f;color:#fff;border-radius:8px;padding:16px 18px;margin-top:18px;font-weight:600;font-size:19px;line-height:1.35}
+#urgente p{flex:1 1 220px}
+#urgente .botao{background:#fff;color:#8f0a13;border-color:#fff;font-size:21px}
+#acao .dois{display:grid;gap:32px 56px;margin-top:22px}
+#ficha{display:grid;gap:16px;align-content:start}
+#ficha label small{font-weight:400;color:var(--fraca)}
+#ficha label input,#ficha label select{margin-top:6px}
+#gps{width:100%}
+#achou{font-weight:600}
+#bolha{background:#d8f5cf;color:#10240c;border-radius:4px 16px 16px 16px;padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+#destino{font-size:19px;line-height:1.4;margin-bottom:12px}
+#destino b{display:block;font:700 34px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+#falta{color:#b8141d;font-weight:600}
+:root[data-theme=dark] #falta{color:#ff8a8a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #falta{color:#ff8a8a}}
+@media(min-width:800px){#escolhas{grid-template-columns:repeat(2,1fr)}#acao .dois{grid-template-columns:1fr 1fr}#ficha{grid-template-columns:1fr 1fr}#ficha>*{grid-column:1/-1}#ficha>.meia{grid-column:auto}}
+</style>
+<section id="ponto" hidden aria-label="Este ponto da cidade"><div class="miolo"><b id="ponto-nome"></b><span id="ponto-txt"></span></div></section>
+<section class="banda" id="acao">
+  <div class="miolo">
+    <h2>Avise a Defesa Civil</h2>
+    <p id="confirma" style="margin-top:8px;max-width:62ch;font-weight:600">Em teste: as mensagens só valem depois que a Defesa Civil confirmar que vai receber.</p>
+    <fieldset id="escolhas"><legend style="position:absolute;clip-path:inset(50%)">Escolha</legend>
+      <label><input type="radio" name="acao" id="a-agua" value="agua" checked>A água chegou aqui</label>
+      <label><input type="radio" name="acao" id="a-aviso" value="aviso">Quero receber avisos</label>
+    </fieldset>
+    <div id="urgente" hidden><p>Se alguém corre perigo, ligue primeiro. A mensagem pode demorar a ser lida.</p><a class="botao" href="tel:193">Ligar 193, Bombeiros</a></div>
+    <div class="dois">
+      <form id="ficha" novalidate>
+        <button type="button" id="gps">Usar minha localização</button>
+        <p id="achou" role="status" hidden></p>
+        <label for="rua" class="onde">Rua e número<input id="rua" autocomplete="street-address" maxlength="90"></label>
+        <label class="meia onde" for="bairro">Bairro<input id="bairro" list="bairros" maxlength="50"></label>
+        <datalist id="bairros"><option>Getúlio Vargas</option><option>Santa Maria</option><option>Sagrada Face</option><option>Centro</option></datalist>
+        <label class="meia onde" for="referencia">Ponto de referência <small>(se quiser)</small><input id="referencia" maxlength="80"></label>
+        <label for="agua" id="l-agua"><span id="t-agua"></span><select id="agua"></select></label>
+        <label for="pessoas" id="l-pessoas" hidden>Quantas pessoas?<input id="pessoas" inputmode="numeric" maxlength="4"></label>
+        <label for="obs" id="l-obs" hidden>Alguém com dificuldade para sair? <small>(se quiser)</small><input id="obs" maxlength="120"></label>
+        <p id="falta" role="alert" hidden></p>
+        <a class="botao" id="envia" href="#acao" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+      </form>
+      <div>
+        <p id="destino"></p>
+        <p id="bolha"></p>
+        <p class="fonte" id="cuidado"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#fazer{background:var(--faixa)}
+#passos,#depois{padding-left:0;list-style:none;margin-top:18px;display:grid;gap:12px;font-size:19px;line-height:1.4}
+#passos li,#depois li{padding-left:22px;position:relative}
+#passos li::before,#depois li::before{content:"";position:absolute;left:0;top:.52em;width:10px;height:10px;background:var(--tinta)}
+#volta{margin-top:26px}
+.fonte{color:var(--fraca);font-size:15px;margin-top:18px}
+</style>
+<section class="banda" id="fazer">
+  <div class="miolo">
+    <div>
+      <h2>O que fazer agora</h2>
+      <ul id="passos"></ul>
+      <div id="volta"><h3>Quando a água baixar</h3>
+        <ul id="depois"><li>Antes de voltar, confira a estrutura e a parte elétrica da casa.</li><li>Lave a casa e tudo o que teve contato com a água.</li></ul>
+      </div>
+      <p class="fonte">Orientações do <a href="https://defesacivil.rs.gov.br/upload/arquivos/202602/25125029-folder-inundacao.pdf">folheto de inundação da Defesa Civil RS</a>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#grafico .barra{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:20px 0 10px}
+#periodo{display:inline-flex}
+#periodo button{min-height:44px;padding:8px 16px;background:transparent;color:var(--tinta);border-radius:0}
+#periodo button:first-child{border-radius:6px 0 0 6px;border-right:0}
+#periodo button:last-child{border-radius:0 6px 6px 0}
+#periodo button[aria-pressed=true]{background:var(--tinta);color:var(--fundo)}
+#leitura{font-weight:600}
+#curva{display:block;width:100%;height:clamp(250px,38vw,340px);touch-action:pan-y}
+#curva text{font:400 14px Barlow,system-ui,sans-serif;fill:var(--fraca)}
+#curva .cota{font-weight:600;fill:var(--tinta)}
+#nota{color:var(--fraca);font-size:16px;margin-top:8px}
+#chuva{margin-top:14px}
+details{margin-top:16px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+table{border-collapse:collapse;width:100%;max-width:560px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--traco)}
+td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
+</style>
+<section class="banda" id="grafico">
+  <div class="miolo">
+    <h2 id="frase"></h2>
+    <div class="barra">
+      <div id="periodo" role="group" aria-label="Período do gráfico">
+        <button type="button" data-h="72" aria-pressed="true">3 dias</button><button type="button" data-h="24" aria-pressed="false">24 horas</button>
+      </div>
+      <output id="leitura">Toque no gráfico para ver cada hora</output>
+    </div>
+    <svg id="curva" role="img" tabindex="0" aria-label="Gráfico do nível do rio"></svg>
+    <p id="nota"></p>
+    <p id="chuva"></p>
+    <details><summary>Ver em tabela</summary>
+      <table><thead><tr><th scope="col">Quando</th><th scope="col">Nível</th><th scope="col">Situação</th></tr></thead><tbody id="linhas"></tbody></table>
+    </details>
+  </div>
+</section>
+
+<style>
+#partilha{background:#11508f;color:#fff}
+#partilha .miolo>div{display:grid;gap:36px 56px;margin-top:22px}
+#partilha .botao,#partilha button{background:#fff;color:#0b3a6b;border-color:#fff}
+#partilha .claro{background:transparent;color:#fff}
+#partilha .fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#partilha label{margin-top:14px;max-width:320px}
+#partilha select{margin-top:6px;background:#fff;color:#14191c;border-color:#fff}
+#partilha p{max-width:58ch;margin-top:8px}
+#carta{display:block;width:100%;max-width:360px;height:auto;margin-top:18px;box-shadow:0 10px 30px rgba(0,18,44,.45)}
+#codigo{display:block;background:#0b3a6b;padding:14px;border-radius:6px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin-top:10px}
+#ok{min-height:1.5em;font-weight:600}
+#partilha :focus-visible{outline-color:#fff}
+@media(min-width:800px){#partilha .miolo>div{grid-template-columns:1fr 1fr}}
+</style>
+<section class="banda" id="partilha">
+  <div class="miolo">
+    <h2>Compartilhe com a hora da medição</h2>
+    <div>
+      <div>
+        <h3>Para família e vizinhos</h3>
+        <p>A mensagem leva o nível e a hora, para ninguém repassar número velho.</p>
+        <div class="fila"><a class="botao" id="zap" target="_blank" rel="noopener" href="https://wa.me/">Mandar no WhatsApp</a><button type="button" class="claro" id="copia">Copiar mensagem</button></div>
+        <p id="ok" role="status"></p>
+        <h3 style="margin-top:28px">Para o site da Prefeitura</h3>
+        <p>Este código mostra o nível dentro da página deles e se atualiza sozinho.</p>
+        <code id="codigo"></code>
+        <div class="fila"><button type="button" class="claro" id="copia2">Copiar código</button></div>
+      </div>
+      <div>
+        <h3>Para as redes da Prefeitura e da Defesa Civil</h3>
+        <p>Imagem pronta, com a medição de agora. Confira o número antes de publicar.</p>
+        <label for="formato">Formato
+          <select id="formato"><option value="feed">Post do Instagram e Facebook</option><option value="story">Story e status do WhatsApp</option><option value="cartaz">Cartaz A4 com QR code</option><option value="qr">Só o QR code</option></select>
+        </label>
+        <div class="fila"><button type="button" id="baixa">Baixar imagem</button><button type="button" class="claro" id="legenda">Copiar legenda</button></div>
+        <canvas id="carta" role="img" aria-label="Imagem para redes sociais com o nível do rio"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#fontes{font-size:16px}
+#fontes .miolo{display:grid;gap:14px 56px}
+#fontes h2{font-size:30px}
+#fontes a,.fonte a{color:inherit}
+@media(min-width:800px){#fontes .miolo{grid-template-columns:1fr 1fr}#fontes h2{grid-column:1/-1}}
+</style>
+<footer class="banda" id="fontes">
+  <div class="miolo">
+    <h2>De onde vêm os números</h2>
+    <div>
+      <p style="margin-bottom:10px">O número grande é sempre a leitura mais nova das duas estações, na régua do SACE.</p>
+      <p><b>Medição oficial:</b> <a href="https://sace.sgb.gov.br/niveis/relatorio.php?bacia=uruguai&amp;pm=68&amp;s=328&amp;sr=327">SACE, do Serviço Geológico do Brasil</a>, na régua de Dom Pedrito. Mede a cada 15 minutos, mas as leituras chegam em lotes, cerca de uma vez por hora.</p>
+      <p style="margin-top:10px"><b>Mais frequente:</b> <a href="https://redehidrometeorologica.defesacivil.rs.gov.br/Estacao/DCRS-00065">estação da Defesa Civil RS</a>, a cada 10 minutos. Ela mede em altitude, e o app corrige para a régua do SACE. Nesta cheia, com o rio acima de 10,20 m, a leitura corrigida ficou a até 3 cm da medição do SACE. <span id="altitude"></span></p>
+    </div>
+    <div>
+      <p><b>Cotas:</b> atenção 9,40 m, alerta 10,20 m, inundação 11,00 m.</p>
+      <p style="margin-top:10px"><b>Alertas oficiais em vigor:</b> <a href="https://prepara.rs.gov.br/elnino">prepara.rs.gov.br/elnino</a>.</p>
+      <p style="margin-top:10px" id="legal">Este app não substitui as ordens da Defesa Civil.</p>
+    </div>
+  </div>
+</footer>
+</main>
+<nav id="barra" aria-label="Ajuda"><a href="tel:193">Ligar 193</a><a href="#ajuda">Pedir ajuda</a></nav>
+
+<script src="qrcode.js" defer></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const publico = /^https?:/.test(CFG.url);
+const SITE = publico ? CFG.url : '';
+const NOMES = {normal:'Normal', atencao:'Atenção', alerta:'Alerta', inundacao:'Inundação', semdado:'Sem medição recente'};
+const CORES = {
+  /* a água muda de cor com o nível: azul, amarelo, laranja, vermelho */
+  normal:   {chao:'#1f74c7', sobre:'#ffffff', agua:'rgba(0,48,146,.66)'},
+  atencao:  {chao:'#ffd02b', sobre:'#1d1700', agua:'rgba(218,142,0,.56)'},
+  alerta:   {chao:'#fb9130', sobre:'#1f0e00', agua:'rgba(204,74,0,.56)'},
+  inundacao:{chao:'#c3161f', sobre:'#ffffff', agua:'rgba(86,0,10,.62)'},
+  semdado:  {chao:'#33393d', sobre:'#ffffff', agua:'rgba(0,0,0,0)'}
+};
+const COTAS = [['Inundação',11],['Alerta',10.2],['Atenção',9.4]];
+const FAZER = {
+  inundacao:['Evite atravessar a água, a pé ou de carro.','Se a água estiver chegando perto, saia cedo. Leve os documentos em saco plástico.','Ao sair, desligue a chave geral da luz, a água e o gás.','Se está em lugar seguro, fique em casa e evite ir às áreas alagadas.','Ficou isolado em lugar inseguro? Ligue já para os Bombeiros.'],
+  alerta:['Se mora em área de risco, prepare-se para sair antes de a água chegar.','Separe os documentos em saco plástico.','Evite as áreas que costumam alagar.','Acompanhe o nível e os avisos da Defesa Civil.'],
+  atencao:['Acompanhe o nível e os avisos da Defesa Civil.','Separe os documentos em saco plástico.','Se mora em área de risco, combine desde já para onde ir.'],
+  normal:['Conheça o plano de contingência da cidade.','Se mora em área de risco, deixe os documentos num lugar fácil de pegar.','Não jogue lixo na rua nem na beira do rio.'],
+  semdado:['Não decida pelo último número desta página.','Procure a Defesa Civil para saber a situação do rio.','Evite atravessar a água, a pé ou de carro.','Se a água estiver chegando perto, saia cedo.']
+};
+let D = null, E = null, rede = true, horas = 72;
+
+/* tempo, sempre no horário de Brasília */
+const F = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'});
+const partes = t => { const o = {}; for (const p of F.formatToParts(new Date(t*1000))) o[p.type] = p.value; return o; };
+const hora = t => { const p = partes(t); return +p.hour + 'h' + (p.minute === '00' ? '' : p.minute); };
+const data = t => { const p = partes(t); return p.day + '/' + p.month; };
+const semana = t => partes(t).weekday.replace('.','');
+const dia = (t, ag) => data(t) === data(ag) ? 'hoje' : data(t) === data(ag - 86400) ? 'ontem' : data(t);
+const ha = s => { const m = Math.max(0, Math.round(s/60)); return m < 1 ? 'agora' : m < 60 ? `há\u00a0${m}\u00a0min` : `há\u00a0${Math.floor(m/60)}\u00a0h` + (m%60 ? `\u00a0${m%60}\u00a0min` : ''); };
+const metros = cm => (cm/100).toFixed(2).replace('.',',');
+const dist = cm => cm < 100 ? `${cm}\u00a0cm` : `${metros(cm)}\u00a0m`;
+const ult = s => s && s.length ? s[s.length-1] : null;
+const situ = cm => cm >= 1100 ? 'inundacao' : cm >= 1020 ? 'alerta' : cm >= 940 ? 'atencao' : 'normal';
+
+/* ritmo em cm por hora nas últimas 3 horas */
+function ritmo(s) {
+  if (!s.length) return null;
+  const f = ult(s)[0], med = (a, b) => { const v = s.filter(p => p[0] >= a && p[0] <= b).map(p => p[1]); return v.length ? v.reduce((x, y) => x + y)/v.length : null; };
+  const fim = med(f - 1800, f), ini = med(f - 11700, f - 9900);
+  return fim === null || ini === null ? null : (fim - ini)/2.75;
+}
+const VALE = 10800;   // 3 h: depois disso a leitura não serve para decidir
+function calcula(d, ag) {
+  const s = d.sace.serie || [], f = d.defesa.serie || [], us = ult(s), uf = ult(f);
+  const is = us ? ag - us[0] : 1e9, idf = uf ? ag - uf[0] : 1e9, caso = idf <= VALE && d.defesa.situacao || 'ok';
+  // Vale sempre a leitura mais nova das duas estações, na régua do SACE. No empate fica o SACE.
+  // Exceções: se as duas não batem ou a Defesa Civil travou, fica o SACE enquanto ele tiver leitura
+  // das últimas 3 h; se o SACE travou, fica a Defesa Civil.
+  const fonte = caso !== 'sace_travou' && is <= VALE && (is <= idf || caso !== 'ok') ? 'sace' : idf <= VALE ? 'defesa' : null;
+  const u = fonte === 'sace' ? us : fonte === 'defesa' ? uf : null;
+  const e = {ag, us, uf, fonte, u, caso, sit: u ? situ(u[1]) : 'semdado'};
+  // Uma linha só, no padrão do SACE: as medições dele e, depois da última, as da Defesa Civil já
+  // acertadas pela régua dele. O número, a tendência e o gráfico saem dela.
+  e.s = caso === 'sace_travou' ? [] : s;
+  e.cauda = caso === 'sace_travou' ? f : caso === 'ok' ? f.filter(p => !us || p[0] > us[0]) : [];
+  const r = u && caso !== 'diferem' && !(caso === 'defesa_travou' && fonte === 'defesa') ? ritmo(e.s.concat(e.cauda)) : null;
+  e.r = r;
+  e.sentido = r === null ? '' : r >= 1 ? 'sobe' : r <= -1 ? 'desce' : 'para';
+  e.tend = {'':'', sobe:`Subindo ${Math.round(r)} cm por hora`, desce:`Baixando ${Math.round(-r)} cm por hora`, para:'Estável nas últimas 3\u00a0horas'}[e.sentido];
+  if (u) {
+    const n = u[1];
+    e.rel = n > 1100 ? `${dist(n - 1100)} acima da cota de inundação` : n === 1100 ? 'Na cota de inundação'
+      : n >= 1020 ? `Faltam ${dist(1100 - n)} para a cota de inundação` : n >= 940 ? `Faltam ${dist(1020 - n)} para a cota de alerta`
+      : `Faltam ${dist(940 - n)} para a cota de atenção`;
+  }
+  return e;
+}
+
+/* desenho da régua: a mesma lista de formas serve para a tela (SVG) e para a imagem (canvas) */
+function cena(W, H, L, k, cor, margem, livre) {   // livre: x onde acaba a coluna de texto
+  const o = [], hi = L === null ? 13.5 : Math.max(13.5, L + 1.2), lo = L === null ? 8 : Math.min(8, L - .8);
+  const Y = m => (hi - m)/(hi - lo)*H, gw = 58*k, gx = W - gw - margem;
+  const R = (x, y, w, h, f) => o.push({t:'r', x, y, w, h, f}), T = (x, y, s, z, a, f, p) => o.push({t:'t', x, y, s, z, a, f, p});
+  R(gx, 0, gw, H, '#ffffff');
+  for (let c = Math.floor(lo*10); c <= hi*10; c++) {
+    const y = Y((c + 1)/10), h = Y(c/10) - y, m = c%10 === 0;
+    if (c%2 === 0) R(gx, y, (m ? 24 : 14)*k, h, '#15191c');
+    if (m) { R(gx, Y(c/10) - k, gw, 2*k, '#15191c'); T(gx + gw - 6*k, Y(c/10) - 6*k, String(c/10), 30*k, 'end', '#15191c', 700); }
+  }
+  if (L !== null) {
+    const y = Y(L), onda = a => { let p = `M${a} ${y}`; for (let x = a; x < W; x += 40*k) p += `q${10*k} ${-6*k} ${20*k} 0t${20*k} 0`; return p; };
+    o.push({t:'p', d:`${onda(0)}V${H}H0Z`, f:cor.agua}, {t:'p', d:onda(Math.round(livre/(40*k))*40*k), s:cor.sobre, w:2.5*k}, {t:'p', d:`M${gx - 3*k} ${y}l${-14*k} ${-9*k}v${18*k}z`, f:cor.sobre});
+  }
+  for (const [n, m] of COTAS) {
+    const y = Y(m), baixo = L !== null && L >= m && L - m < .32;
+    R(gx - 96*k, y - k, 96*k, 2*k, cor.sobre);
+    T(gx - 8*k, baixo ? y + 17*k : y - 7*k, `${n} ${m.toFixed(2).replace('.',',')}`, 16*k, 'end', cor.sobre, 600);
+  }
+  return o;
+}
+const svg = o => o.map(i => i.t === 'r' ? `<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${i.f}"/>`
+  : i.t === 't' ? `<text x="${i.x}" y="${i.y}" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-size="${i.z}" font-weight="${i.p}" text-anchor="${i.a}" fill="${i.f}">${i.s}</text>`
+  : `<path d="${i.d}" fill="${i.f || 'none'}"${i.s ? ` stroke="${i.s}" stroke-width="${i.w}"` : ''}/>`).join('');
+function pinta(x, o) {
+  for (const i of o) {
+    if (i.t === 'r') { x.fillStyle = i.f; x.fillRect(i.x, i.y, i.w, i.h); }
+    else if (i.t === 't') { x.font = `${i.p} ${i.z}px "Barlow Condensed","Arial Narrow",sans-serif`; x.textAlign = i.a; x.textBaseline = 'alphabetic'; x.fillStyle = i.f; x.fillText(i.s, i.x, i.y); }
+    else { const p = new Path2D(i.d); if (i.f) { x.fillStyle = i.f; x.fill(p); } if (i.s) { x.strokeStyle = i.s; x.lineWidth = i.w; x.stroke(p); } }
+  }
+}
+const SETA = {sobe:'M14 3 25 16H18V25H10V16H3Z', desce:'M14 25 25 12H18V3H10V12H3Z', para:'M3 10H16V3L25 14 16 25V18H3Z'};
+
+function heroi() {
+  const a = $('agora'), cor = CORES[E.sit], c = $('cena'), W = c.clientWidth, H = c.clientHeight;
+  a.style.setProperty('--chao', cor.chao); a.style.setProperty('--sobre', cor.sobre);
+  c.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  c.innerHTML = E.u ? svg(cena(W, H, E.u[1]/100, W > 800 ? 1.5 : 1, cor, Math.max(16, (W - 1120)/2), W > 800 ? (W - Math.min(1120, W - 32))/2 + 470 : W*.56)) : '';
+}
+function topo() {
+  const {u, us, uf, ag} = E;
+  $('agora').classList.toggle('sem', !u);
+  $('sit').textContent = NOMES[E.sit];
+  if (u) {
+    $('nivel').innerHTML = `${metros(u[1])}<small>m</small>`;
+    const id = ag - u[0];
+    $('atual').innerHTML = `Atualizado às<b>${hora(u[0])}</b>${dia(u[0], ag)}, ${ha(id)}${id > 3600 ? '. Leitura atrasada' : ''}`;
+    $('rel').textContent = E.rel;
+    $('tend').innerHTML = E.sentido ? `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="${SETA[E.sentido]}" fill="currentColor"/></svg><span>${E.tend}</span>` : '';
+  } else {
+    const v = us && (!uf || us[0] >= uf[0]) ? us : uf;
+    $('nivel').textContent = 'Não use esta página para decidir agora'; $('atual').textContent = '';
+    $('rel').textContent = v ? `A última medição foi ${metros(v[1])} m, às ${hora(v[0])} de ${data(v[0])}, ${ha(ag - v[0])}. O rio pode ter mudado.` : 'Nenhuma medição chegou ainda.';
+    $('tend').textContent = 'Em perigo, ligue 193.';
+  }
+  const outra = (nome, p) => `<b>${nome}:</b> ` + (p && ag - p[0] <= VALE ? `${metros(p[1])} m às ${hora(p[0])} de ${dia(p[0], ag)}` : p ? `sem leitura desde ${hora(p[0])} de ${dia(p[0], ag)}` : 'sem leitura agora');
+  $('oficial').innerHTML = !u ? '<b>Sem leitura nas últimas 3 horas</b>'
+    : `<b>${E.caso === 'ok' ? 'Estação mais atualizada' : 'Leitura na tela'}:</b> ` + (E.fonte === 'defesa' ? 'Defesa Civil RS, na régua do SACE' : 'SACE, medição oficial');
+  $('apoio').innerHTML = !u ? ''
+    : E.caso === 'sace_travou' ? `<b>O SACE repete ${metros(us[1])} m enquanto o rio anda.</b> Confirme com a Defesa Civil.`
+    : E.caso === 'defesa_travou' ? (E.fonte === 'sace' ? '<b>A estação da Defesa Civil RS travou.</b> Vale a medição do SACE.' : '<b>Esta estação travou e o SACE não mediu.</b> Confirme com a Defesa Civil.')
+    : E.caso === 'diferem' ? (E.fonte === 'sace' ? `<b>As duas estações não batem:</b> a Defesa Civil RS marca ${metros(uf[1])} m às ${hora(uf[0])}. Na dúvida, considere o nível mais alto.`
+      : '<b>Confirme com a Defesa Civil:</b> na última comparação, esta estação não bateu com o SACE.')
+    : E.fonte === 'defesa' ? outra('SACE, medição oficial', us) : outra('Defesa Civil RS', uf);
+  if (!rede) $('apoio').innerHTML += ' <b>Você está sem internet. Este é o último dado recebido.</b>';
+  document.title = u ? `${metros(u[1])} m às ${hora(u[0])}, ${NOMES[E.sit].toLowerCase()}: Rio Santa Maria Dom Pedrito` : 'Rio Santa Maria Dom Pedrito: nível de agora';
+}
+
+/* gráfico */
+let G = null;
+function serieGrafico() {
+  const fim = Math.max(E.us ? E.us[0] : 0, E.uf ? E.uf[0] : 0), ini = fim - horas*3600;
+  const s = E.s.filter(p => p[0] >= ini), cauda = E.cauda.filter(p => p[0] >= ini);
+  return {ini, fim, s, cauda, tudo: s.concat(cauda)};
+}
+function frase() {
+  const {tudo} = serieGrafico(); if (tudo.length < 2) { $('frase').textContent = 'Sem histórico para mostrar'; return; }
+  const dif = ult(tudo)[1] - tudo[0][1], per = horas === 72 ? 'três dias' : '24 horas';
+  const a = dif > 15 ? `Subiu ${dist(dif)} em ${per}` : dif < -15 ? `Baixou ${dist(-dif)} em ${per}` : `Quase não mudou em ${per}`;
+  const b = {sobe: dif > 15 ? ' e segue subindo' : ' e está subindo', desce: dif < -15 ? ' e segue baixando' : ' e está baixando', para: Math.abs(dif) > 15 ? ' e agora está estável' : '', '':''}[E.sentido];
+  $('frase').textContent = a + b;
+}
+function curva() {
+  const v = $('curva'), W = v.clientWidth, H = v.clientHeight, g = serieGrafico(), {tudo, s, cauda, ini, fim} = g;
+  if (!W || tudo.length < 2) { v.innerHTML = ''; G = null; return; }
+  const vs = tudo.map(p => p[1]); let lo = Math.min(...vs), hi = Math.max(...vs);
+  for (const c of [940, 1020, 1100]) if (c > hi && c - hi < 160) hi = c;
+  lo -= 25; hi += 30;
+  const passo = (hi - lo)/100 > 5 ? 2 : (hi - lo)/100 > 2.4 ? 1 : (hi - lo)/100 > 1 ? .5 : .2;
+  const e = 42, d = 10, t = 14, b = 30, X = x => e + (x - ini)/(fim - ini)*(W - e - d), Y = y => t + (hi - y)/(hi - lo)*(H - t - b);
+  let o = '';
+  for (let m = Math.ceil(lo/100/passo)*passo; m*100 <= hi; m += passo) o += `<path d="M${e} ${Y(m*100)}H${W - d}" stroke="var(--traco)"/><text x="${e - 8}" y="${Y(m*100) + 5}" text-anchor="end">${String(+m.toFixed(1)).replace('.',',')}</text>`;
+  const q = partes(ini), zero = ini - (+q.hour)*3600 - (+q.minute)*60;
+  if (horas === 72) for (let x = zero; x <= fim; x += 86400) {
+    if (x >= ini) o += `<path d="M${X(x)} ${H - b}v6" stroke="var(--fraca)"/>`;
+    const meio = X(Math.max(x, ini)) + (X(Math.min(x + 86400, fim)) - X(Math.max(x, ini)))/2;
+    if (X(Math.min(x + 86400, fim)) - X(Math.max(x, ini)) > 46) o += `<text x="${meio}" y="${H - 8}" text-anchor="middle">${semana(x + 43200)} ${partes(x + 43200).day}</text>`;
+  } else for (let x = zero; x <= fim; x += 21600) if (x >= ini && X(x) > e + 14 && X(x) < W - 24) o += `<path d="M${X(x)} ${H - b}v6" stroke="var(--fraca)"/><text x="${X(x)}" y="${H - 8}" text-anchor="middle">${hora(x)}</text>`;
+  const linha = p => p.map((a, i) => (i ? 'L' : 'M') + X(a[0]).toFixed(1) + ' ' + Y(a[1]).toFixed(1)).join('');
+  if (s.length > 1) o += `<path d="${linha(s)}L${X(ult(s)[0])} ${H - b}L${X(s[0][0])} ${H - b}Z" fill="var(--rio)" opacity=".1"/>`;
+  for (const [n, m] of COTAS) {
+    const y = Y(m*100); if (y < t - 2 || y > H - b) continue;
+    const perto = (a, z) => Math.min(...tudo.filter(p => X(p[0]) >= a && X(p[0]) <= z).map(p => Math.abs(Y(p[1]) - y + 8)), 999);
+    const esq = perto(e, e + 130) >= perto(W - d - 130, W - d);
+    o += `<path d="M${e} ${y}H${W - d}" stroke="var(--fraca)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="cota" x="${esq ? e + 6 : W - d - 4}" y="${y - 6}" text-anchor="${esq ? 'start' : 'end'}">${n} ${m.toFixed(2).replace('.',',')}</text>`;
+  }
+  if (s.length > 1) o += `<path d="${linha(s)}" fill="none" stroke="var(--rio)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (cauda.length) o += `<path d="${linha((ult(s) ? [ult(s)] : []).concat(cauda))}" fill="none" stroke="var(--rio)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  const f = ult(tudo); o += `<circle cx="${X(f[0])}" cy="${Y(f[1])}" r="6" fill="var(--rio)" stroke="var(--fundo)" stroke-width="2"/><g id="mira"></g>`;
+  v.innerHTML = o; v.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  v.setAttribute('aria-label', `${$('frase').textContent}. De ${metros(tudo[0][1])} m para ${metros(f[1])} m. Use as setas para ler hora a hora.`);
+  G = {X, Y, tudo, H, b, t, i: tudo.length - 1};
+}
+function mira(i) {
+  if (!G) return; G.i = Math.max(0, Math.min(G.tudo.length - 1, i));
+  const p = G.tudo[G.i], est = E.cauda.includes(p);
+  $('mira').innerHTML = `<path d="M${G.X(p[0])} ${G.t}V${G.H - G.b}" stroke="var(--tinta)"/><circle cx="${G.X(p[0])}" cy="${G.Y(p[1])}" r="6" fill="var(--tinta)" stroke="var(--fundo)" stroke-width="2"/>`;
+  $('leitura').textContent = `${semana(p[0])} ${data(p[0])}, ${hora(p[0])}: ${metros(p[1])} m${est ? ' (Defesa Civil RS)' : ''}`;
+}
+$('curva').addEventListener('pointermove', ev => alvo(ev));
+$('curva').addEventListener('pointerdown', ev => alvo(ev));
+function alvo(ev) {
+  if (!G) return; const x = ev.clientX - $('curva').getBoundingClientRect().left; let m = 0;
+  G.tudo.forEach((p, i) => { if (Math.abs(G.X(p[0]) - x) < Math.abs(G.X(G.tudo[m][0]) - x)) m = i; }); mira(m);
+}
+$('curva').addEventListener('keydown', ev => { const n = {ArrowLeft:-1, ArrowRight:1}[ev.key]; if (n && G) { ev.preventDefault(); mira(G.i + n*4); } });
+$('periodo').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; horas = +b.dataset.h;
+  for (const x of $('periodo').children) x.setAttribute('aria-pressed', x === b);
+  $('leitura').textContent = 'Toque no gráfico para ver cada hora'; frase(); curva();
+});
+function tabela() {
+  const marco = p => { const q = partes(p[0]); return q.minute === '00' && +q.hour%3 === 0; }, us = ult(E.s), v = E.s.filter(marco);
+  if (us && (!v.length || ult(v)[0] !== us[0])) v.push(us);
+  const novas = E.cauda.filter(p => marco(p) || p === E.u); v.push(...novas);
+  $('linhas').innerHTML = v.reverse().map(p => `<tr><td>${semana(p[0])} ${data(p[0])}, ${hora(p[0])}${novas.includes(p) ? ' (Defesa Civil RS)' : ''}</td><td>${metros(p[1])} m</td><td>${NOMES[situ(p[1])]}</td></tr>`).join('');
+}
+
+/* textos para compartilhar */
+const link = () => publico ? SITE : '(o endereço do site entra aqui)';
+function mensagem() {
+  const {u} = E;
+  if (!u) return `Rio Santa Maria Dom Pedrito: sem medição recente. Em perigo, ligue 193.\n${link()}`;
+  return `*Rio Santa Maria Dom Pedrito*\n*${metros(u[1])} m, ${NOMES[E.sit].toLowerCase()}*\nMedição das ${hora(u[0])} de ${data(u[0])}. ${E.rel}. ${E.tend ? E.tend + '.' : ''}\n\nVeja o nível de agora: ${link()}\nPrecisa de ajuda? Ligue 193 ou peça aqui: ${publico ? SITE + '#ajuda' : link()}`;
+}
+const FONTE = () => E.fonte === 'defesa' ? 'Defesa Civil RS, na régua do SACE' : 'SACE, Serviço Geológico do Brasil';
+const legenda = () => mensagem().replace(/\*/g, '') + `\n\nFonte: ${FONTE()}.\n#DomPedrito #RioSantaMaria #DefesaCivil`;
+async function copia(txt, onde) {
+  try { await navigator.clipboard.writeText(txt); $('ok').textContent = onde; } catch (e) { $('ok').textContent = 'Não deu para copiar. Selecione o texto e copie.'; }
+  setTimeout(() => $('ok').textContent = '', 4000);
+}
+$('copia').onclick = () => copia(mensagem(), 'Mensagem copiada.');
+$('legenda').onclick = () => copia(legenda(), 'Legenda copiada.');
+$('copia2').onclick = () => copia($('codigo').textContent, 'Código copiado.');
+
+/* imagem para redes sociais */
+const TAM = {feed:[1080,1350], story:[1080,1920], cartaz:[1240,1754], placa:[1240,1754], qr:[1080,1080]};
+function escreve(x, s, X, y, z, peso, cor, fam, larg, alin) {
+  x.font = `${peso} ${z}px ${fam}`; x.fillStyle = cor; x.textAlign = alin || 'left'; x.textBaseline = 'alphabetic';
+  let l = ''; const L = []; for (const w of s.split(' ')) { const n = l ? l + ' ' + w : w; if (larg && l && x.measureText(n).width > larg) { L.push(l); l = w; } else l = n; } L.push(l);
+  for (const r of L) { y += z*1.12; x.fillText(r, X, y); } return y;
+}
+function qr(x, X, Y, T, cod) {
+  x.fillStyle = '#fff'; x.fillRect(X, Y, T, T);
+  if (!publico || typeof qrcode !== 'function') {
+    x.strokeStyle = '#14191c'; x.lineWidth = T/60; x.setLineDash([T/18, T/24]); x.strokeRect(X + T*.05, Y + T*.05, T*.9, T*.9); x.setLineDash([]);
+    escreve(x, 'QR code entra quando o site tiver endereço', X + T/2, Y + T*.2, T*.115, 600, '#14191c', 'Barlow,sans-serif', T*.78, 'center'); return;
+  }
+  const q = qrcode(0, 'M'); q.addData(SITE + (cod ? '?p=' + encodeURIComponent(cod) : '')); q.make(); const n = q.getModuleCount(), m = T/(n + 8);
+  x.fillStyle = '#000'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(X + (j + 4)*m, Y + (i + 4)*m, m + .6, m + .6);
+}
+function carta() {
+  const c = $('carta'), [fmt, cod] = $('formato').value.split(':'), folha = fmt === 'cartaz' || fmt === 'placa', [W, H] = TAM[fmt], x = c.getContext('2d'), T = '"Barlow Condensed","Arial Narrow",sans-serif', B = 'Barlow,sans-serif';
+  c.width = W; c.height = H; const sem = !E.u && !folha && fmt !== 'qr';
+  $('baixa').disabled = sem; $('baixa').style.opacity = sem ? .5 : 1;
+  if (fmt === 'qr') { qr(x, 0, 0, W); return; }
+  if (folha) {
+    const cor = CORES.normal, pt = cod ? PONTOS.find(p => p.id === cod) || {id:cod, nome:'Placa de exemplo', cota_cm:1150} : null, L = pt && pt.cota_cm ? pt.cota_cm/100 : null;
+    x.fillStyle = cor.chao; x.fillRect(0, 0, W, H); pinta(x, cena(W, H, 8.95, 2.9, cor, 0, 0));
+    let y = escreve(x, pt ? 'A água chegou aqui?' : 'O rio está subindo?', 80, 60, 140, 700, '#fff', T, 720);
+    qr(x, 80, y + 44, 600, cod); y += 650;
+    y = escreve(x, 'Aponte a câmera do celular', 80, y + 12, 46, 600, '#fff', B, 660);
+    y = escreve(x, 'Veja o nível do rio e peça ajuda com sua localização.', 80, y + 6, 40, 400, '#fff', B, 640);
+    if (pt) { y = escreve(x, pt.nome, 80, y + 26, 54, 700, '#fff', T, 640); if (L) escreve(x, `A água chega aqui com o rio em ${metros(pt.cota_cm)}\u00a0m`, 80, y, 38, 600, '#fff', B, 640); }
+    escreve(x, 'Em perigo, ligue 193', 80, H - 300, 92, 700, '#fff', T, 760); escreve(x, `Defesa Civil de Dom Pedrito, WhatsApp ${NUM}`, 80, H - 180, 42, 600, '#fff', B, 660); return;
+  }
+  const cor = CORES[E.sit], pe = fmt === 'story' ? 660 : 340, alt = H - pe;
+  x.fillStyle = cor.chao; x.fillRect(0, 0, W, H);
+  if (sem) { escreve(x, 'Sem medição recente. A imagem volta quando chegar uma nova leitura.', 60, 200, 80, 700, '#fff', T, 900); return; }
+  x.save(); x.beginPath(); x.rect(0, 0, W, alt); x.clip(); pinta(x, cena(W, alt, E.u[1]/100, 2.5, cor, 0, 640)); x.restore();
+  let y = fmt === 'story' ? 190 : 34;
+  y = escreve(x, 'Rio Santa Maria Dom Pedrito', 60, y, 42, 600, cor.sobre, B, 640); y = escreve(x, NOMES[E.sit], 60, y - 6, 150, 700, cor.sobre, T);
+  y = escreve(x, metros(E.u[1]), 56, y - 24, 252, 700, cor.sobre, T); escreve(x, 'm', 68 + x.measureText(metros(E.u[1])).width, y - 110*1.12, 110, 600, cor.sobre, T); y = escreve(x, E.rel, 60, y + 34, 54, 600, cor.sobre, B, 540); if (E.tend) escreve(x, E.tend, 60, y + 18, 54, 600, cor.sobre, B, 540);
+  x.fillStyle = '#fff'; x.fillRect(0, alt, W, pe); const an = partes(E.u[0]).year;
+  y = escreve(x, `Medição das ${hora(E.u[0])}`, 60, alt + 20, 84, 700, '#14191c', T, 700); y = escreve(x, `de ${data(E.u[0])}/${an}`, 60, y - 14, 84, 700, '#14191c', T, 700);
+  escreve(x, 'Nível de agora: aponte a câmera do celular', 60, y + 12, 32, 600, '#14191c', B);
+  qr(x, W - 312, alt + 28, 284);
+  escreve(x, (E.exemplo ? 'EXEMPLO, não é a situação real. ' : CFG.teste ? 'Versão de teste. ' : '') + `Fonte: ${FONTE()}.`, 60, alt + (fmt === 'story' ? 290 : 282), 27, 400, '#14191c', B, 960);
+}
+$('formato').onchange = carta;
+$('baixa').onclick = async () => {
+  const p = partes(E.u ? E.u[0] : E.ag), nome = `rio-santa-maria-${p.year}-${p.month}-${p.day}-${p.hour}h${p.minute}-${$('formato').value.replace(':', '-')}.png`;
+  const b = await new Promise(r => $('carta').toBlob(r, 'image/png'));
+  if (window.claude && window.claude.use) {
+    const d = await window.claude.use('downloads');
+    if (d) { try { await d.save({filename: nome, data: b}); $('ok').textContent = 'Imagem salva.'; } catch (e) { $('ok').textContent = 'A imagem não foi salva.'; } return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+/* ações pelo WhatsApp: avisar da água, pedir ajuda, receber avisos */
+const NUM = CFG.whatsapp.replace(/^55(\d\d)(\d{5})(\d{4})$/, '($1) $2-$3');
+const AGUA = {
+  agua: ['Até onde a água está agora?', ['Chegou na rua','Chegou no pátio','Entrou em casa']],
+  ajuda:['Até onde a água está agora?', ['Chegou na rua','Chegou no pátio','Entrou em casa','Não é água']],
+  aviso:['Até onde a água já chegou aí?', ['Nunca chegou','Chegou só na rua','Chegou no pátio','Entrou em casa']]
+};
+const CUIDADO = {
+  agua:'Depois de enviar, mande uma foto na mesma conversa. Não se aproxime da água para fotografar.',
+  ajuda:'Fique num lugar alto e seguro enquanto espera.',
+  aviso:'Salve o número nos contatos, senão o aviso pode não chegar.'
+};
+let lugar = null, P = null, PONTOS = [];
+const acao = () => document.querySelector('[name=acao]:checked').value;
+const v = id => $(id).value.trim();
+function preparaAcao() {
+  const a = acao(), [t, op] = AGUA[a], antes = v('agua'), naPlaca = !!P && a === 'agua';
+  for (const l of $('escolhas').querySelectorAll('label')) l.classList.toggle('sim', l.control.checked);
+  for (const e of [$('gps'), ...document.querySelectorAll('#ficha .onde')]) e.hidden = naPlaca;   // a placa já diz o lugar
+  if (naPlaca) $('achou').hidden = true;
+  $('t-agua').textContent = t; $('agua').replaceChildren(new Option('Escolha', ''), ...op.map(o => new Option(o, o)));
+  if (op.includes(antes)) $('agua').value = antes;
+  $('urgente').hidden = a !== 'ajuda'; $('l-pessoas').hidden = $('l-obs').hidden = a !== 'ajuda';
+  $('cuidado').textContent = CUIDADO[a] + ' Este app não guarda seu endereço nem sua localização: eles seguem só na sua mensagem, para uso da Defesa Civil.';
+  $('falta').hidden = true; ficha();
+}
+function pedido() {
+  const a = acao(), L = [{agua:'*A água chegou aqui*', ajuda:'*PRECISO DE AJUDA*', aviso:'*Quero receber avisos de enchente*'}[a]], ag = Math.floor(Date.now()/1000);
+  if (P) L.push(`Placa: ${P.nome} (${P.id})`);
+  if (v('rua') || v('bairro')) L.push('Endereço: ' + [v('rua'), v('bairro')].filter(Boolean).join(', '));
+  if (v('referencia')) L.push('Referência: ' + v('referencia'));
+  if (lugar) L.push(`Mapa: https://maps.google.com/?q=${lugar.lat.toFixed(6)},${lugar.lon.toFixed(6)} (precisão ${lugar.prec} m)`);
+  if (!P && !lugar && !v('rua') && !v('bairro')) L.push('Local: ...');
+  if (a === 'ajuda') { L.push('Pessoas: ' + (v('pessoas') || '...')); if (v('obs')) L.push('Dificuldade para sair: ' + v('obs')); }
+  L.push('Água: ' + (v('agua') || '...').toLowerCase());
+  if (E && E.u) L.push(`Rio: ${metros(E.u[1])} m, medição das ${hora(E.u[0])} de ${data(E.u[0])}`);
+  L.push(`Enviado às ${hora(ag)} de ${data(ag)}`);
+  return L.join('\n');
+}
+function ficha() {
+  $('bolha').textContent = pedido();
+  const a = acao(), f = [];
+  if (a === 'aviso' ? !(v('rua') && v('bairro')) : !(P || lugar || (v('rua') && v('bairro')))) f.push('rua');
+  if (!v('agua')) f.push('agua');
+  $('envia').href = f.length ? '#acao' : `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(pedido())}`;
+  if (!f.length) $('falta').hidden = true;
+  return f;
+}
+$('escolhas').addEventListener('change', preparaAcao);
+$('ficha').addEventListener('input', ficha);
+$('ficha').addEventListener('submit', ev => ev.preventDefault());
+$('envia').addEventListener('click', ev => {
+  const f = ficha(); if (!f.length) return; ev.preventDefault();
+  $('falta').textContent = 'Falta: ' + f.map(i => ({rua: acao() === 'aviso' ? 'rua, número e bairro' : 'sua localização, ou rua e bairro', agua:'até onde a água está'})[i]).join('; ') + '.';
+  $('falta').hidden = false; $(f[0]).focus();
+});
+$('gps').onclick = () => {
+  const diz = t => { $('achou').textContent = t; $('achou').hidden = false; };
+  if (!navigator.geolocation) { diz('Este celular não informa a localização. Escreva o endereço.'); return; }
+  diz('Procurando sua localização...');
+  navigator.geolocation.getCurrentPosition(p => {
+    lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy)};
+    diz(lugar.prec > 100 ? `Localização com erro de até ${lugar.prec} m. Escreva também o endereço.` : `Localização pronta, com precisão de ${lugar.prec} m.`);
+    $('gps').textContent = 'Atualizar localização'; ficha();
+  }, () => diz(CFG.previa ? 'A localização não funciona nesta prévia, só no site. Escreva o endereço.' : 'Não deu para pegar a localização. Libere no celular ou escreva o endereço.'), {enableHighAccuracy:true, timeout:15000, maximumAge:30000});
+};
+
+/* pedido de ajuda: um toque pega a localização e abre o WhatsApp com a mensagem pronta */
+const linkAjuda = () => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(recado())}`;
+function recado() {
+  const x = id => $('d-' + id).value.trim(), L = ['*PRECISO DE AJUDA*'], ag = Math.floor(Date.now()/1000), end = [x('rua'), x('bairro')].filter(Boolean).join(', ');
+  if (P) L.push(`Placa: ${P.nome} (${P.id})`);
+  if (lugar) L.push(`Mapa: https://maps.google.com/?q=${lugar.lat.toFixed(6)},${lugar.lon.toFixed(6)} (precisão ${lugar.prec} m)`);
+  if (end || !lugar) L.push('Endereço: ' + (end || '(escreva aqui)'));
+  if (x('pessoas')) L.push('Pessoas: ' + x('pessoas'));
+  if (x('obs')) L.push('Dificuldade para sair: ' + x('obs'));
+  if (x('agua')) L.push('Água: ' + x('agua').toLowerCase());
+  if (E && E.u) L.push(`Rio: ${metros(E.u[1])} m, medição das ${hora(E.u[0])} de ${data(E.u[0])}`);
+  L.push(`Enviado às ${hora(ag)} de ${data(ag)}`);
+  return L.join('\n');
+}
+function ajuda() { $('recado').textContent = recado(); $('pede').href = linkAjuda(); }
+$('dados').addEventListener('input', ajuda);
+$('dados').addEventListener('submit', ev => ev.preventDefault());
+$('pede').addEventListener('click', ev => {
+  ajuda();
+  if (CFG.previa || lugar || !navigator.geolocation) return;          // o link já está completo
+  ev.preventDefault(); $('pede-diz').textContent = 'Pegando sua localização. Permita no celular.';
+  let foi = false; const vai = t => { if (foi) return; foi = true; $('pede-diz').textContent = t; ajuda(); location.href = $('pede').href; };
+  navigator.geolocation.getCurrentPosition(
+    p => { lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy)}; vai('Localização na mensagem. Agora é só enviar no WhatsApp.'); },
+    () => vai('Sem localização. Escreva seu endereço na mensagem.'), {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+  setTimeout(() => vai('Sem localização. Escreva seu endereço na mensagem.'), 15000);
+});
+
+/* placa: ?p=codigo diz em que ponto da cidade a pessoa está (pontos.json) */
+function placa() {
+  $('ponto').hidden = !P; if (!P) return;
+  $('ponto-nome').textContent = P.nome;
+  const c = P.cota_cm, n = E && E.u ? E.u[1] : null;
+  $('ponto-txt').textContent = !c ? 'Você está neste ponto da cidade.' : `Aqui a água chega quando o rio passa de ${metros(c)} m.` + (n === null ? '' : n >= c ? ` O rio já passou ${dist(n - c)} dessa marca.` : ` Faltam ${dist(c - n)}.`);
+}
+
+function mostra() {
+  if (!D) return;
+  let d = D, ag = CFG.previa ? D.gerado_em : Math.floor(Date.now()/1000);
+  const ex = CFG.previa ? $('exemplo').value : '';
+  if (ex === 'semdado') ag += 6*3600;
+  else if (ex === 'semsace') { const f = ult(D.sace.serie)[0] - 5*3600; d = {...D, sace:{...D.sace, serie:D.sace.serie.filter(p => p[0] <= f)}}; }
+  else if (ex === 'diverge') d = {...D, defesa:{...D.defesa, situacao:'diferem', serie:D.defesa.serie.map(([t, v]) => [t, v + 40])}};
+  else if (ex && ex !== 'placa') { const [u, r] = {normal:[424,0], atencao:[968,8], alerta:[1046,11], baixando:[1085,-6]}[ex], f = ult(D.sace.serie)[0], g = s => s.map(([t]) => [t, Math.round(Math.min(1240, Math.max(410, u + r*(t - f)/3600)))]); d = {...D, sace:{...D.sace, serie:g(D.sace.serie)}, defesa:{...D.defesa, serie:g(D.defesa.serie)}}; }
+  E = calcula(d, ag); E.exemplo = !!ex;
+  P = ex === 'placa' ? {id:'exemplo', nome:'Placa de exemplo', cota_cm:1150} : PONTOS.find(p => p.id === new URLSearchParams(location.search).get('p')) || null;
+  topo(); heroi(); placa(); ajuda(); preparaAcao(); frase(); curva(); tabela();
+  $('selo').hidden = !(ex || CFG.teste); $('selo').textContent = ex ? 'Exemplo, não é a situação real' : 'Versão de teste';
+  const g = serieGrafico(); $('nota').textContent = !g.cauda.length ? 'Medições do SACE a cada 15 minutos.' : g.s.length ? 'Linha cheia: SACE. Pontilhado no fim: estação da Defesa Civil RS, mais atualizada.' : 'Leituras da estação da Defesa Civil RS, na régua do SACE.';
+  const c = d.sace; $('chuva').textContent = !ex && c.chuva24 !== null && c.chuva24 !== undefined ? `Choveu ${String(c.chuva72).replace('.',',')} mm em três dias na estação, ${String(c.chuva24).replace('.',',')} mm nas últimas 24 horas.` : '';
+  $('altitude').textContent = !ex && d.defesa.altitude_m ? `Altitude da água na estação: ${String(d.defesa.altitude_m).replace('.',',')} m às ${hora(d.defesa.medido_em)} de ${data(d.defesa.medido_em)}.` : '';
+  $('passos').innerHTML = FAZER[E.sit].map(t => `<li>${t}</li>`).join('');
+  $('volta').hidden = !(E.sit === 'inundacao' || E.s.concat(E.cauda).some(p => p[1] >= 1100));
+  $('zap').href = 'https://wa.me/?text=' + encodeURIComponent(mensagem());
+  carta();
+}
+async function busca() {
+  const corta = new AbortController(), limite = setTimeout(() => corta.abort(), 12000);
+  try {
+    const r = await fetch(CFG.previa ? 'dados.json' : 'dados.json?' + Math.floor(Date.now()/60000), {cache:'no-store', signal: corta.signal});
+    if (!r.ok) throw 0; D = await r.json(); rede = true;
+    try { localStorage.setItem('rio', JSON.stringify(D)); } catch (e) {}
+    if (D.versao && CFG.versao && D.versao !== CFG.versao && !document.querySelector('input:focus,select:focus')) try {
+      if (sessionStorage.getItem('versao') !== D.versao) { sessionStorage.setItem('versao', D.versao); const u = new URL(location.href); u.searchParams.set('v', D.versao); location.replace(u.href.replace('quadro=&', 'quadro&')); return; }
+    } catch (e) {}
+  } catch (e) {
+    rede = false; if (!D) try { D = JSON.parse(localStorage.getItem('rio')); } catch (e2) {}
+    if (!D) { $('sit').textContent = 'Sem conexão'; $('rel').textContent = 'Não deu para buscar o nível. A página tenta de novo sozinha. Em perigo, ligue 193.'; }
+  }
+  clearTimeout(limite);
+  mostra();
+}
+
+/* preparo da página */
+$('destino').innerHTML = `Sua mensagem vai para<b>${NUM}</b>${CFG.whatsappNome}, WhatsApp`;
+$('pede-num').textContent = `Vai para ${NUM}, ${CFG.whatsappNome}`; ajuda();
+const ACOES = CFG.cadastro && CFG.cadastroConfirmado;
+$('acao').hidden = !ACOES; $('confirma').hidden = CFG.cadastroConfirmado; preparaAcao();
+fetch('pontos.json').then(r => r.json()).then(l => { PONTOS = l; const s = $('formato'); l.forEach(p => s.add(new Option('Placa: ' + p.nome, 'placa:' + p.id))); if (CFG.previa) s.add(new Option('Placa de um ponto (exemplo)', 'placa:exemplo')); if (E) mostra(); }).catch(() => {});
+$('codigo').textContent = `<iframe src="${publico ? SITE : 'https://ENDERECO-DO-SITE/'}?quadro" title="Rio Santa Maria Dom Pedrito" style="width:100%;height:760px;border:0"></iframe>`;
+if (CFG.teste) $('legal').textContent = 'Versão de teste, ainda não validada pela Defesa Civil de Dom Pedrito. Este app não substitui as ordens da Defesa Civil.';
+if (/[?&]quadro/.test(location.search)) { document.body.style.padding = 0; for (const i of ['grafico','fazer','ajuda','acao','partilha','fontes','barra']) $(i).hidden = true; }
+$('exemplo').onchange = mostra;
+let largura = 0; const vigia = new ResizeObserver(() => { const w = $('cena').clientWidth; if (E && w !== largura) { largura = w; heroi(); curva(); } }); vigia.observe($('cena'));
+if (document.fonts) Promise.all(['700 90px "Barlow Condensed"','600 30px "Barlow Condensed"','600 30px Barlow','400 30px Barlow'].map(f => document.fonts.load(f))).then(() => E && carta()).catch(() => {});
+addEventListener('load', () => E && carta());
+busca().then(() => { if (CFG.previa && D) { $('previa').hidden = false; $('previa-txt').textContent = `Prévia com dados reais congelados às ${hora(D.gerado_em)} de ${data(D.gerado_em)}. Não se atualiza. A mensagem de ajuda chega de verdade na Defesa Civil.`; } });
+if (!CFG.previa) {
+  setInterval(() => document.hidden || busca(), 120000);
+  document.addEventListener('visibilitychange', () => document.hidden || busca());
+  addEventListener('online', busca);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+</body>
+</html>
