@@ -9,8 +9,10 @@
 <meta name="theme-color" content="#14191c">
 <link rel="icon" href="icones/192.png">
 <link rel="apple-touch-icon" href="icones/192.png">
+<meta name="apple-mobile-web-app-title" content="Rio Santa Maria">
 <!--publico-->
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="{{URL}}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Rio Santa Maria Dom Pedrito: nível de agora">
@@ -292,42 +294,67 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
 </section>
 
 <style>
-#partilha{background:#11508f;color:#fff}
-#partilha .miolo>div{display:grid;gap:36px 56px;margin-top:22px}
-#partilha .botao,#partilha button{background:#fff;color:#0b3a6b;border-color:#fff}
-#partilha .claro{background:transparent;color:#fff}
-#partilha .fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-#partilha label{margin-top:14px;max-width:320px}
-#partilha select{margin-top:6px;background:#fff;color:#14191c;border-color:#fff}
-#partilha p{max-width:58ch;margin-top:8px}
+.azul{background:#11508f;color:#fff}
+.azul .duas{display:grid;gap:36px 56px;margin-top:26px}
+.azul .botao,.azul button{background:#fff;color:#0b3a6b;border-color:#fff}
+.azul .claro{background:transparent;color:#fff}
+.azul .fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.azul label{margin-top:14px;max-width:320px}
+.azul select{margin-top:6px;background:#fff;color:#14191c;border-color:#fff}
+.azul p{max-width:58ch;margin-top:8px}
+.azul a:not(.botao){color:#fff}
+.azul h3+p{margin-top:6px}
+.azul .duas>div>h3:not(:first-child){margin-top:34px}
+.azul :focus-visible{outline-color:#fff}
+.diz{min-height:1.5em;font-weight:600}
+#como{font-weight:600}
 #carta{display:block;width:100%;max-width:360px;height:auto;margin-top:18px;box-shadow:0 10px 30px rgba(0,18,44,.45)}
 #codigo{display:block;background:#0b3a6b;padding:14px;border-radius:6px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin-top:10px}
-#ok{min-height:1.5em;font-weight:600}
-#partilha :focus-visible{outline-color:#fff}
-@media(min-width:800px){#partilha .miolo>div{grid-template-columns:1fr 1fr}}
+#estacoes{display:grid;grid-template-columns:auto auto;gap:0 20px;margin:12px 0 0}
+#estacoes dt,#estacoes dd{margin:0;padding:9px 0;border-top:1px solid rgba(255,255,255,.3)}
+#estacoes dd{font-weight:600;text-align:right}
+@media(min-width:800px){.azul .duas{grid-template-columns:1fr 1fr}}
 </style>
-<section class="banda" id="partilha">
+<section class="banda azul" id="partilha">
   <div class="miolo">
-    <h2>Compartilhe com a hora da medição</h2>
-    <div>
+    <h2>Mande para família e vizinhos</h2>
+    <p>A mensagem leva o nível e a hora, para ninguém repassar número velho.</p>
+    <div class="fila"><a class="botao" id="zap" target="_blank" rel="noopener" href="https://wa.me/">Mandar no WhatsApp</a><button type="button" class="claro" id="copia">Copiar mensagem</button></div>
+    <p class="diz" role="status"></p>
+    <div id="atalho">
+      <h3>Deixe na tela do celular</h3>
+      <p>Abre com um toque, como um aplicativo, e mostra a última medição mesmo sem internet.</p>
+      <div class="fila"><button type="button" id="salva">Salvar no celular</button></div>
+      <p id="como" role="status" hidden></p>
+    </div>
+  </div>
+</section>
+
+<!-- só aparece no endereço da equipe: /equipe -->
+<section class="banda azul" id="equipe" hidden>
+  <div class="miolo">
+    <h2>Área da Defesa Civil e da Prefeitura</h2>
+    <p>Esta parte só aparece neste endereço. <a href="./">Ver a página do público</a></p>
+    <p class="diz" role="status"></p>
+    <div class="duas">
       <div>
-        <h3>Para família e vizinhos</h3>
-        <p>A mensagem leva o nível e a hora, para ninguém repassar número velho.</p>
-        <div class="fila"><a class="botao" id="zap" target="_blank" rel="noopener" href="https://wa.me/">Mandar no WhatsApp</a><button type="button" class="claro" id="copia">Copiar mensagem</button></div>
-        <p id="ok" role="status"></p>
-        <h3 style="margin-top:28px">Para o site da Prefeitura</h3>
-        <p>Este código mostra o nível dentro da página deles e se atualiza sozinho.</p>
-        <code id="codigo"></code>
-        <div class="fila"><button type="button" class="claro" id="copia2">Copiar código</button></div>
-      </div>
-      <div>
-        <h3>Para as redes da Prefeitura e da Defesa Civil</h3>
-        <p>Imagem pronta, com a medição de agora. Confira o número antes de publicar.</p>
+        <h3>Imagem para as redes</h3>
+        <p>Pronta, com a medição de agora. Confira o número antes de publicar.</p>
         <label for="formato">Formato
           <select id="formato"><option value="feed">Post do Instagram e Facebook</option><option value="story">Story e status do WhatsApp</option><option value="cartaz">Cartaz A4 com QR code</option><option value="qr">Só o QR code</option></select>
         </label>
         <div class="fila"><button type="button" id="baixa">Baixar imagem</button><button type="button" class="claro" id="legenda">Copiar legenda</button></div>
         <canvas id="carta" role="img" aria-label="Imagem para redes sociais com o nível do rio"></canvas>
+      </div>
+      <div>
+        <h3>As duas estações agora</h3>
+        <dl id="estacoes"></dl>
+        <h3>Pedidos de ajuda</h3>
+        <p id="chegam"></p>
+        <h3>Nível no site da Prefeitura</h3>
+        <p>Este código mostra o nível dentro da página da Prefeitura e se atualiza sozinho.</p>
+        <code id="codigo"></code>
+        <div class="fila"><button type="button" class="claro" id="copia2">Copiar código</button></div>
       </div>
     </div>
   </div>
@@ -359,12 +386,12 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
 </main>
 <nav id="barra" aria-label="Ajuda"><a href="tel:193">Ligar 193</a><a href="#ajuda">Pedir ajuda</a></nav>
 
-<script src="qrcode.js" defer></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const publico = /^https?:/.test(CFG.url);
 const SITE = publico ? CFG.url : '';
+const EQUIPE = CFG.previa || new URLSearchParams(location.search).has('equipe');   // área da Defesa Civil e da Prefeitura
 const NOMES = {normal:'Normal', atencao:'Atenção', alerta:'Alerta', inundacao:'Inundação', semdado:'Sem medição recente'};
 const CORES = {
   /* a água muda de cor com o nível: azul, amarelo, laranja, vermelho */
@@ -579,6 +606,18 @@ function tabela() {
   $('linhas').innerHTML = v.reverse().map(p => `<tr><td>${semana(p[0])} ${data(p[0])}, ${hora(p[0])}${novas.includes(p) ? ' (Defesa Civil RS)' : ''}</td><td>${metros(p[1])} m</td><td>${NOMES[situ(p[1])]}</td></tr>`).join('');
 }
 
+/* área da equipe: as duas estações lado a lado */
+function estacoes() {
+  if (!EQUIPE) return;
+  const {us, uf, ag, r, caso} = E, d = D.defesa, q = p => p ? `${metros(p[1])} m<br>${hora(p[0])} de ${dia(p[0], ag)}, ${ha(ag - p[0])}` : 'sem leitura';
+  const L = [['SACE, medição oficial', q(us)], ['Defesa Civil RS, corrigida para a régua do SACE', q(uf)]];
+  if (d.altitude_m && !E.exemplo) L.push(['Defesa Civil RS, altitude da água', `${String(d.altitude_m).replace('.', ',')} m`]);
+  L.push(['As duas batem?', {ok: us && uf ? 'Sim' : 'Só uma está medindo', diferem:'Não. Confira na régua', sace_travou:'SACE travado', defesa_travou:'Defesa Civil RS travada'}[caso]]);
+  if (r !== null) L.push(['Ritmo nas últimas 3 horas', `${r < 0 ? '−' : '+'}${Math.abs(r).toFixed(1).replace('.', ',')} cm por hora`]);
+  L.push(['Última coleta do site', `${hora(D.gerado_em)} de ${dia(D.gerado_em, ag)}`]);
+  $('estacoes').innerHTML = L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+}
+
 /* textos para compartilhar */
 const link = () => publico ? SITE : '(o endereço do site entra aqui)';
 function mensagem() {
@@ -588,9 +627,10 @@ function mensagem() {
 }
 const FONTE = () => E.fonte === 'defesa' ? 'Defesa Civil RS, na régua do SACE' : 'SACE, Serviço Geológico do Brasil';
 const legenda = () => mensagem().replace(/\*/g, '') + `\n\nFonte: ${FONTE()}.\n#DomPedrito #RioSantaMaria #DefesaCivil`;
+const aviso = t => document.querySelectorAll('.diz').forEach(e => e.textContent = t);
 async function copia(txt, onde) {
-  try { await navigator.clipboard.writeText(txt); $('ok').textContent = onde; } catch (e) { $('ok').textContent = 'Não deu para copiar. Selecione o texto e copie.'; }
-  setTimeout(() => $('ok').textContent = '', 4000);
+  try { await navigator.clipboard.writeText(txt); aviso(onde); } catch (e) { aviso('Não deu para copiar. Selecione o texto e copie.'); }
+  setTimeout(() => aviso(''), 4000);
 }
 $('copia').onclick = () => copia(mensagem(), 'Mensagem copiada.');
 $('legenda').onclick = () => copia(legenda(), 'Legenda copiada.');
@@ -613,6 +653,7 @@ function qr(x, X, Y, T, cod) {
   x.fillStyle = '#000'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(X + (j + 4)*m, Y + (i + 4)*m, m + .6, m + .6);
 }
 function carta() {
+  if (!EQUIPE) return;
   const c = $('carta'), [fmt, cod] = $('formato').value.split(':'), folha = fmt === 'cartaz' || fmt === 'placa', [W, H] = TAM[fmt], x = c.getContext('2d'), T = '"Barlow Condensed","Arial Narrow",sans-serif', B = 'Barlow,sans-serif';
   c.width = W; c.height = H; const sem = !E.u && !folha && fmt !== 'qr';
   $('baixa').disabled = sem; $('baixa').style.opacity = sem ? .5 : 1;
@@ -642,12 +683,13 @@ function carta() {
   escreve(x, (E.exemplo ? 'EXEMPLO, não é a situação real. ' : CFG.teste ? 'Versão de teste. ' : '') + `Fonte: ${FONTE()}.`, 60, alt + (fmt === 'story' ? 290 : 282), 27, 400, '#14191c', B, 960);
 }
 $('formato').onchange = carta;
+if (EQUIPE) { const q = document.createElement('script'); q.src = 'qrcode.js'; q.onload = () => E && carta(); document.head.append(q); }
 $('baixa').onclick = async () => {
   const p = partes(E.u ? E.u[0] : E.ag), nome = `rio-santa-maria-${p.year}-${p.month}-${p.day}-${p.hour}h${p.minute}-${$('formato').value.replace(':', '-')}.png`;
   const b = await new Promise(r => $('carta').toBlob(r, 'image/png'));
   if (window.claude && window.claude.use) {
     const d = await window.claude.use('downloads');
-    if (d) { try { await d.save({filename: nome, data: b}); $('ok').textContent = 'Imagem salva.'; } catch (e) { $('ok').textContent = 'A imagem não foi salva.'; } return; }
+    if (d) { try { await d.save({filename: nome, data: b}); aviso('Imagem salva.'); } catch (e) { aviso('A imagem não foi salva.'); } return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
@@ -765,7 +807,7 @@ function mostra() {
   else if (ex && ex !== 'placa') { const [u, r] = {normal:[424,0], atencao:[968,8], alerta:[1046,11], baixando:[1085,-6]}[ex], f = ult(D.sace.serie)[0], g = s => s.map(([t]) => [t, Math.round(Math.min(1240, Math.max(410, u + r*(t - f)/3600)))]); d = {...D, sace:{...D.sace, serie:g(D.sace.serie)}, defesa:{...D.defesa, serie:g(D.defesa.serie)}}; }
   E = calcula(d, ag); E.exemplo = !!ex;
   P = ex === 'placa' ? {id:'exemplo', nome:'Placa de exemplo', cota_cm:1150} : PONTOS.find(p => p.id === new URLSearchParams(location.search).get('p')) || null;
-  topo(); heroi(); placa(); ajuda(); preparaAcao(); frase(); curva(); tabela();
+  topo(); heroi(); placa(); ajuda(); preparaAcao(); frase(); curva(); tabela(); estacoes();
   $('selo').hidden = !(ex || CFG.teste); $('selo').textContent = ex ? 'Exemplo, não é a situação real' : 'Versão de teste';
   const g = serieGrafico(); $('nota').textContent = !g.cauda.length ? 'Medições do SACE a cada 15 minutos.' : g.s.length ? 'Linha cheia: SACE. Pontilhado no fim: estação da Defesa Civil RS, mais atualizada.' : 'Leituras da estação da Defesa Civil RS, na régua do SACE.';
   const c = d.sace; $('chuva').textContent = !ex && c.chuva24 !== null && c.chuva24 !== undefined ? `Choveu ${String(c.chuva72).replace('.',',')} mm em três dias na estação, ${String(c.chuva24).replace('.',',')} mm nas últimas 24 horas.` : '';
@@ -800,7 +842,26 @@ $('acao').hidden = !ACOES; $('confirma').hidden = CFG.cadastroConfirmado; prepar
 fetch('pontos.json').then(r => r.json()).then(l => { PONTOS = l; const s = $('formato'); l.forEach(p => s.add(new Option('Placa: ' + p.nome, 'placa:' + p.id))); if (CFG.previa) s.add(new Option('Placa de um ponto (exemplo)', 'placa:exemplo')); if (E) mostra(); }).catch(() => {});
 $('codigo').textContent = `<iframe src="${publico ? SITE : 'https://ENDERECO-DO-SITE/'}?quadro" title="Rio Santa Maria Dom Pedrito" style="width:100%;height:760px;border:0"></iframe>`;
 if (CFG.teste) $('legal').textContent = 'Versão de teste, ainda não validada pela Defesa Civil de Dom Pedrito. Este app não substitui as ordens da Defesa Civil.';
-if (/[?&]quadro/.test(location.search)) { document.body.style.padding = 0; for (const i of ['grafico','fazer','ajuda','acao','partilha','fontes','barra']) $(i).hidden = true; }
+if (/[?&]quadro/.test(location.search)) { document.body.style.padding = 0; for (const i of ['grafico','fazer','ajuda','acao','partilha','equipe','fontes','barra']) $(i).hidden = true; }
+else if (EQUIPE) {
+  $('equipe').hidden = false; $('hora').after($('equipe'));
+  $('chegam').textContent = `Chegam no WhatsApp ${NUM}, com a localização ou o endereço, quantas pessoas são e até onde a água está. O site não guarda cópia.`;
+  if (!CFG.previa) { $('barra').hidden = true; document.body.style.padding = 0; }
+}
+/* atalho na tela do celular */
+let convite = null;
+if (EQUIPE && document.querySelector('link[rel=manifest]')) document.querySelector('link[rel=manifest]').href = 'equipe.webmanifest';   // o atalho da equipe abre na área da equipe
+$('atalho').hidden = CFG.previa || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); convite = ev; });
+addEventListener('appinstalled', () => $('atalho').hidden = true);
+$('salva').onclick = async () => {
+  if (convite) { const c = convite; convite = null; c.prompt(); await c.userChoice; return; }
+  const ua = navigator.userAgent, dentro = /Instagram|FBAN|FBAV/.test(ua) ? 'Você abriu por dentro do Instagram ou do Facebook. Abra antes no navegador do celular. ' : '';
+  $('como').textContent = dentro + (/iPhone|iPad|iPod/.test(ua) ? 'No Safari, toque em Compartilhar, o quadrado com a seta, e depois em "Adicionar à Tela de Início".'
+    : /Android/.test(ua) ? 'Toque nos três pontinhos do navegador e depois em "Adicionar à tela inicial".'
+    : 'No celular: no Android, três pontinhos e "Adicionar à tela inicial"; no iPhone, Compartilhar e "Adicionar à Tela de Início".');
+  $('como').hidden = false;
+};
 $('exemplo').onchange = mostra;
 let largura = 0; const vigia = new ResizeObserver(() => { const w = $('cena').clientWidth; if (E && w !== largura) { largura = w; heroi(); curva(); } }); vigia.observe($('cena'));
 if (document.fonts) Promise.all(['700 90px "Barlow Condensed"','600 30px "Barlow Condensed"','600 30px Barlow','400 30px Barlow'].map(f => document.fonts.load(f))).then(() => E && carta()).catch(() => {});

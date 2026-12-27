@@ -43,6 +43,12 @@ No bloco `CFG`, no começo do arquivo:
 - `whatsapp` e `whatsappNome`: número que recebe os pedidos de ajuda. Hoje é o da Defesa Civil de Dom Pedrito, publicado pela Prefeitura.
 - `cadastroConfirmado`: mude para `true` se a Defesa Civil quiser receber também avisos de "a água chegou aqui" e cadastros por endereço. Até lá, só o pedido de ajuda aparece.
 
+## Área da equipe
+
+O endereço do site com `/equipe` no fim abre a área da Defesa Civil e da Prefeitura: imagens para redes, legenda, cartaz, QR code, código para o site da Prefeitura e a situação das duas estações. A página do público não mostra nada disso. Não tem senha: quem tiver o endereço abre. Por isso ali só há ferramentas feitas com dados públicos, nenhum pedido de ajuda nem dado de pessoas.
+
+## Pedido de ajuda
+
 O endereço do site com `#ajuda` no fim abre direto no pedido de ajuda. Um toque pega a localização e abre o WhatsApp com a mensagem pronta; quem envia é a pessoa.
 
 ## Placas com QR code

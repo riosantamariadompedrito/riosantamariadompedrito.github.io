@@ -1,7 +1,7 @@
 /* Guarda a página no celular para abrir mesmo sem internet. O nível (dados.json) não é guardado aqui:
    a própria página mostra o último recebido, com a hora e o aviso de que está sem conexão. */
-const CAIXA = 'rio-1';
-const BASE = ['./', 'qrcode.js', 'icones/192.png', 'fontes/barlow-condensed-latin-700-normal.woff2', 'fontes/barlow-condensed-latin-600-normal.woff2', 'fontes/barlow-latin-400-normal.woff2', 'fontes/barlow-latin-600-normal.woff2'];
+const CAIXA = 'rio-2';
+const BASE = ['./', 'icones/192.png', 'fontes/barlow-condensed-latin-700-normal.woff2', 'fontes/barlow-condensed-latin-600-normal.woff2', 'fontes/barlow-latin-400-normal.woff2', 'fontes/barlow-latin-600-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAIXA).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(n => Promise.all(n.filter(x => x !== CAIXA).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

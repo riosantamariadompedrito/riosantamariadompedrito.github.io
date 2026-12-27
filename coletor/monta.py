@@ -24,7 +24,7 @@ def monta(saida, url="", previa=False, versao=""):
     if previa:
         html = re.sub(r"<!--publico-->.*?<!--/publico-->\n", "", html, flags=re.S)
         html = html.replace("previa: false,", "previa: true, ")
-        for nome in ("sw.js", "manifest.webmanifest"):
+        for nome in ("sw.js", "manifest.webmanifest", "equipe.webmanifest"):
             if os.path.exists(os.path.join(saida, nome)):
                 os.remove(os.path.join(saida, nome))
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "previa.html"), encoding="utf-8") as f:

@@ -1,6 +1,6 @@
 {
   "name": "Rio Santa Maria Dom Pedrito",
-  "short_name": "Rio D. Pedrito",
+  "short_name": "Rio Santa Maria",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
@@ -8,7 +8,18 @@
   "background_color": "#1f74c7",
   "theme_color": "#14191c",
   "icons": [
-    {"src": "icones/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icones/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-  ]
+    {
+      "src": "icones/192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icones/512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./"
 }
