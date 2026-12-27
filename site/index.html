@@ -814,16 +814,21 @@ function recado() {
 function ajuda() { $('recado').textContent = recado(); $('pede').href = linkAjuda(); }
 $('dados').addEventListener('input', ajuda);
 $('dados').addEventListener('submit', ev => ev.preventDefault());
+let espera = null;   // pedido de localização em andamento
 $('pede').addEventListener('click', ev => {
   ajuda();
+  const sem = 'Sem localização. Escreva seu endereço na mensagem.';
+  if (espera && Date.now() - espera.em < 2500) { ev.preventDefault(); return; }        // toque duplo sem querer
+  if (espera) { espera.foi = true; espera = null; $('pede-diz').textContent = sem; return; }   // tocou de novo: vai sem esperar
   if (CFG.previa || lugar || !navigator.geolocation) return;          // o link já está completo
-  ev.preventDefault(); $('pede-diz').textContent = 'Pegando sua localização. Permita no celular.';
-  let foi = false; const vai = t => { if (foi) return; foi = true; $('pede-diz').textContent = t; ajuda(); location.href = $('pede').href; };
+  ev.preventDefault(); const e = espera = {em:Date.now(), foi:false};
+  $('pede-diz').textContent = 'Pegando sua localização. Permita no celular, ou toque de novo para ir sem ela.';
+  const vai = t => { if (e.foi) return; e.foi = true; espera = null; $('pede-diz').textContent = t; ajuda(); location.href = $('pede').href; };
   navigator.geolocation.getCurrentPosition(
-    p => { lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy), em:Date.now()};
+    p => { if (e.foi) return; lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy), em:Date.now()};
       vai(lugar.prec > PERTO ? `Localização com erro de até ${dist(lugar.prec*100)}. Escreva também o endereço na mensagem.` : 'Localização na mensagem. Agora é só enviar no WhatsApp.'); },
-    () => vai('Sem localização. Escreva seu endereço na mensagem.'), {enableHighAccuracy:true, timeout:10000, maximumAge:15000});
-  setTimeout(() => vai('Sem localização. Escreva seu endereço na mensagem.'), 15000);
+    () => vai(sem), {enableHighAccuracy:true, timeout:10000, maximumAge:15000});
+  setTimeout(() => vai(sem), 15000);
 });
 
 /* placa: ?p=codigo diz em que ponto da cidade a pessoa está (pontos.json) */
