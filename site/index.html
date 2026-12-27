@@ -798,17 +798,17 @@ $('gps').onclick = () => {
 /* pedido de ajuda: um toque pega a localização e abre o WhatsApp com a mensagem pronta */
 const linkAjuda = () => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(recado())}`;
 const PERTO = 100;   // metros: com erro maior que isso, a localização sozinha não basta e a mensagem pede o endereço
-function recado() {
+function recado() {   // no WhatsApp o cursor fica no fim e só o fim aparece: por isso o mapa e o endereço vão por último
   if (lugar && Date.now() - lugar.em > 120000) lugar = null;   // a pessoa pode ter mudado de lugar: depois de 2 min, pega de novo
   const x = id => $('d-' + id).value.trim(), L = ['*PRECISO DE AJUDA*'], ag = Math.floor(Date.now()/1000), end = [x('rua'), x('bairro')].filter(Boolean).join(', ');
+  L.push(`Enviado às ${hora(ag)} de ${data(ag)}`);
+  if (E && E.u) L.push(`Rio: ${metros(E.u[1])} m, medição das ${hora(E.u[0])} de ${data(E.u[0])}`);
   if (P) L.push(`Placa: ${P.nome} (${P.id})`);
-  if (lugar) L.push(`Mapa: https://maps.google.com/?q=${lugar.lat.toFixed(6)},${lugar.lon.toFixed(6)} (precisão ${lugar.prec} m)`);
-  if (end || !lugar || lugar.prec > PERTO) L.push('Endereço: ' + (end || '(escreva aqui)'));
   if (x('pessoas')) L.push('Pessoas: ' + x('pessoas'));
   if (x('obs')) L.push('Dificuldade para sair: ' + x('obs'));
   if (x('agua')) L.push('Água: ' + x('agua').toLowerCase());
-  if (E && E.u) L.push(`Rio: ${metros(E.u[1])} m, medição das ${hora(E.u[0])} de ${data(E.u[0])}`);
-  L.push(`Enviado às ${hora(ag)} de ${data(ag)}`);
+  if (lugar) L.push(`Mapa: https://maps.google.com/?q=${lugar.lat.toFixed(6)},${lugar.lon.toFixed(6)} (precisão ${lugar.prec} m)`);
+  if (end || !lugar || lugar.prec > PERTO) L.push('Endereço: ' + end);
   return L.join('\n');
 }
 function ajuda() { $('recado').textContent = recado(); $('pede').href = linkAjuda(); }
@@ -817,7 +817,7 @@ $('dados').addEventListener('submit', ev => ev.preventDefault());
 let espera = null;   // pedido de localização em andamento
 $('pede').addEventListener('click', ev => {
   ajuda();
-  const sem = 'Sem localização. Escreva seu endereço na mensagem.';
+  const sem = 'Sem localização. Escreva seu endereço no fim da mensagem.';
   if (espera && Date.now() - espera.em < 2500) { ev.preventDefault(); return; }        // toque duplo sem querer
   if (espera) { espera.foi = true; espera = null; $('pede-diz').textContent = sem; return; }   // tocou de novo: vai sem esperar
   if (CFG.previa || lugar || !navigator.geolocation) return;          // o link já está completo
@@ -826,7 +826,7 @@ $('pede').addEventListener('click', ev => {
   const vai = t => { if (e.foi) return; e.foi = true; espera = null; $('pede-diz').textContent = t; ajuda(); location.href = $('pede').href; };
   navigator.geolocation.getCurrentPosition(
     p => { if (e.foi) return; lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy), em:Date.now()};
-      vai(lugar.prec > PERTO ? `Localização com erro de até ${dist(lugar.prec*100)}. Escreva também o endereço na mensagem.` : 'Localização na mensagem. Agora é só enviar no WhatsApp.'); },
+      vai(lugar.prec > PERTO ? `Localização com erro de até ${lugar.prec} m. Escreva também o endereço, no fim da mensagem.` : 'Localização na mensagem. Agora é só enviar no WhatsApp.'); },
     () => vai(sem), {enableHighAccuracy:true, timeout:10000, maximumAge:15000});
   setTimeout(() => vai(sem), 15000);
 });
