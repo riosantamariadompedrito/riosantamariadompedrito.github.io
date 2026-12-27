@@ -58,7 +58,7 @@ A senha fica guardada no GitHub, em Settings, Secrets and variables, Actions, co
 
 ## Pedido de ajuda
 
-O endereço do site com `#ajuda` no fim abre direto no pedido de ajuda. Um toque pega a localização e abre o WhatsApp com a mensagem pronta; quem envia é a pessoa.
+O endereço do site com `#ajuda` no fim abre direto no pedido de ajuda. Um toque pega a localização e abre o WhatsApp com a mensagem pronta; quem envia é a pessoa. A localização vale por 2 minutos; depois disso, o site pega outra, porque a pessoa pode ter mudado de lugar. Se o erro passar de 100 m, a mensagem também pede o endereço.
 
 ## Placas com QR code
 

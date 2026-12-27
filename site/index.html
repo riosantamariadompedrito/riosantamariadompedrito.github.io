@@ -109,6 +109,7 @@ if (!CFG.equipe && !CFG.previa && /[?&]equipe(?=[=&]|$)/.test(location.search)) 
 #selo{display:inline-block;margin-top:14px;padding:3px 9px;border:2px solid currentColor;border-radius:4px;font-size:15px;font-weight:600;max-width:46vw}
 .sem #nivel{font-size:clamp(34px,9vw,56px);white-space:normal;max-width:none;line-height:1.05}
 .sem h1,.sem #rel,.sem #tend{max-width:560px}
+@media(max-width:319px){#nivel{font-size:21vw}#agora h1{font-size:15vw}#atual,#rel,#tend{max-width:43vw}}   /* celular dobrável fechado: o texto não encosta nas cotas */
 #hora{background:var(--tinta);color:var(--fundo)}
 #hora .miolo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 32px;padding-block:14px}
 #hora b{font-weight:600}
@@ -392,7 +393,7 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
     </div>
 <!--/equipe-->
     <div>
-      <p><b>Alertas oficiais em vigor:</b> <a href="https://prepara.rs.gov.br/elnino">prepara.rs.gov.br/elnino</a>.</p>
+      <p><b>Alertas oficiais em vigor:</b> <a href="https://defesacivil.rs.gov.br/">defesacivil.rs.gov.br</a>.</p>
       <p style="margin-top:10px" id="legal">Este app não substitui as ordens da Defesa Civil.</p>
     </div>
   </div>
@@ -788,7 +789,7 @@ $('gps').onclick = () => {
   if (!navigator.geolocation) { diz('Este celular não informa a localização. Escreva o endereço.'); return; }
   diz('Procurando sua localização...');
   navigator.geolocation.getCurrentPosition(p => {
-    lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy)};
+    lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy), em:Date.now()};
     diz(lugar.prec > 100 ? `Localização com erro de até ${lugar.prec} m. Escreva também o endereço.` : `Localização pronta, com precisão de ${lugar.prec} m.`);
     $('gps').textContent = 'Atualizar localização'; ficha();
   }, () => diz(CFG.previa ? 'A localização não funciona nesta prévia, só no site. Escreva o endereço.' : 'Não deu para pegar a localização. Libere no celular ou escreva o endereço.'), {enableHighAccuracy:true, timeout:15000, maximumAge:30000});
@@ -796,11 +797,13 @@ $('gps').onclick = () => {
 
 /* pedido de ajuda: um toque pega a localização e abre o WhatsApp com a mensagem pronta */
 const linkAjuda = () => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(recado())}`;
+const PERTO = 100;   // metros: com erro maior que isso, a localização sozinha não basta e a mensagem pede o endereço
 function recado() {
+  if (lugar && Date.now() - lugar.em > 120000) lugar = null;   // a pessoa pode ter mudado de lugar: depois de 2 min, pega de novo
   const x = id => $('d-' + id).value.trim(), L = ['*PRECISO DE AJUDA*'], ag = Math.floor(Date.now()/1000), end = [x('rua'), x('bairro')].filter(Boolean).join(', ');
   if (P) L.push(`Placa: ${P.nome} (${P.id})`);
   if (lugar) L.push(`Mapa: https://maps.google.com/?q=${lugar.lat.toFixed(6)},${lugar.lon.toFixed(6)} (precisão ${lugar.prec} m)`);
-  if (end || !lugar) L.push('Endereço: ' + (end || '(escreva aqui)'));
+  if (end || !lugar || lugar.prec > PERTO) L.push('Endereço: ' + (end || '(escreva aqui)'));
   if (x('pessoas')) L.push('Pessoas: ' + x('pessoas'));
   if (x('obs')) L.push('Dificuldade para sair: ' + x('obs'));
   if (x('agua')) L.push('Água: ' + x('agua').toLowerCase());
@@ -817,8 +820,9 @@ $('pede').addEventListener('click', ev => {
   ev.preventDefault(); $('pede-diz').textContent = 'Pegando sua localização. Permita no celular.';
   let foi = false; const vai = t => { if (foi) return; foi = true; $('pede-diz').textContent = t; ajuda(); location.href = $('pede').href; };
   navigator.geolocation.getCurrentPosition(
-    p => { lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy)}; vai('Localização na mensagem. Agora é só enviar no WhatsApp.'); },
-    () => vai('Sem localização. Escreva seu endereço na mensagem.'), {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+    p => { lugar = {lat:p.coords.latitude, lon:p.coords.longitude, prec:Math.round(p.coords.accuracy), em:Date.now()};
+      vai(lugar.prec > PERTO ? `Localização com erro de até ${dist(lugar.prec*100)}. Escreva também o endereço na mensagem.` : 'Localização na mensagem. Agora é só enviar no WhatsApp.'); },
+    () => vai('Sem localização. Escreva seu endereço na mensagem.'), {enableHighAccuracy:true, timeout:10000, maximumAge:15000});
   setTimeout(() => vai('Sem localização. Escreva seu endereço na mensagem.'), 15000);
 });
 
