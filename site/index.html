@@ -453,7 +453,7 @@ function cena(W, H, L, k, cor, margem, livre) {   // livre: x onde acaba a colun
   }
   R(gx - fx, 0, fx, H, '#ffffff');
   for (const [n, de, ate] of FAIXAS) { const y = Math.max(0, Y(ate)), b = Math.min(H, Y(de)); if (b > y) R(gx - fx + 2*k, y, fx - 4*k, b - y, CORES[n].chao); }
-  const celular = W/k < 430;   // no celular o nome fica em cima da linha e o valor embaixo, para não encostar no texto
+  const celular = W/k < 425;   // no celular o nome fica em cima da linha e o valor embaixo, para não encostar no texto
   for (const [n, m] of COTAS) {
     const y = Y(m), baixo = L !== null && L >= m && L - m < (celular ? 24*k/H*(hi - lo) : .32), v = m.toFixed(2).replace('.',','), comp = (celular ? 66 : 96)*k, x = gx - fx - 8*k;
     R(gx - fx - comp, y - k, comp, 2*k, cor.sobre);
@@ -619,11 +619,12 @@ function carta() {
   if (fmt === 'qr') { qr(x, 0, 0, W); return; }
   if (folha) {
     const cor = CORES.info, pt = cod ? PONTOS.find(p => p.id === cod) || {id:cod, nome:'Placa de exemplo', cota_cm:1150} : null, L = pt && pt.cota_cm ? pt.cota_cm/100 : null;
-    x.fillStyle = cor.chao; x.fillRect(0, 0, W, H); pinta(x, cena(W, H, 8.95, 2.9, cor, 0, 0));
-    let y = escreve(x, pt ? 'A água chegou aqui?' : 'O rio está subindo?', 80, 60, 140, 700, '#fff', T, 720);
-    qr(x, 80, y + 44, 600, cod); y += 650;
+    x.fillStyle = cor.chao; x.fillRect(0, 0, W, H); pinta(x, cena(W, H, 3.6, 2.9, cor, 0, 0));   // onda abaixo dos textos
+    let y = escreve(x, 'Rio Santa Maria Dom Pedrito', 80, 40, 44, 600, '#fff', B, 720); y = escreve(x, pt ? 'A água chegou aqui?' : 'O rio está subindo?', 80, y - 12, 132, 700, '#fff', T, 680);
+    qr(x, 80, y + 40, 600, cod); y += 646;
     y = escreve(x, 'Aponte a câmera do celular', 80, y + 12, 46, 600, '#fff', B, 660);
     y = escreve(x, 'Veja o nível do rio e peça ajuda com sua localização.', 80, y + 6, 40, 400, '#fff', B, 640);
+    if (!pt && publico) escreve(x, SITE.replace(/^https?:\/\/|\/$/g, ''), 80, y + 12, 38, 600, '#fff', B);
     if (pt) { y = escreve(x, pt.nome, 80, y + 26, 54, 700, '#fff', T, 640); if (L) escreve(x, `A água chega aqui com o rio em ${metros(pt.cota_cm)}\u00a0m`, 80, y, 38, 600, '#fff', B, 640); }
     escreve(x, 'Em perigo, ligue 193', 80, H - 300, 92, 700, '#fff', T, 760); escreve(x, `Defesa Civil de Dom Pedrito, WhatsApp ${NUM}`, 80, H - 180, 42, 600, '#fff', B, 660); return;
   }
