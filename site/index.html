@@ -93,7 +93,7 @@ const CFG = {
 #agora .txt{position:relative;padding-block:24px 28px}
 #agora h1{font-size:clamp(50px,13vw,92px);max-width:62%}
 #agora h1 span{display:block;font:600 17px/1.25 Barlow,system-ui,sans-serif;margin-bottom:10px}
-#nivel{font:700 clamp(84px,25vw,200px)/.92 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;margin-top:6px;white-space:nowrap}
+#nivel{font:700 clamp(72px,25vw,200px)/.92 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;margin-top:6px;white-space:nowrap}
 #nivel small{font-size:.42em;font-weight:600;letter-spacing:0;margin-left:.08em}
 #atual{margin-top:10px;font-size:clamp(17px,4.5vw,22px);line-height:1.2;font-weight:600;max-width:min(46vw,400px)}
 #atual b{display:block;font:700 clamp(46px,12.4vw,68px)/.96 "Barlow Condensed","Arial Narrow",sans-serif}
@@ -453,10 +453,12 @@ function cena(W, H, L, k, cor, margem, livre) {   // livre: x onde acaba a colun
   }
   R(gx - fx, 0, fx, H, '#ffffff');
   for (const [n, de, ate] of FAIXAS) { const y = Math.max(0, Y(ate)), b = Math.min(H, Y(de)); if (b > y) R(gx - fx + 2*k, y, fx - 4*k, b - y, CORES[n].chao); }
+  const celular = W/k < 430;   // no celular o nome fica em cima da linha e o valor embaixo, para não encostar no texto
   for (const [n, m] of COTAS) {
-    const y = Y(m), baixo = L !== null && L >= m && L - m < .32;
-    R(gx - fx - 96*k, y - k, 96*k, 2*k, cor.sobre);
-    T(gx - fx - 8*k, baixo ? y + 17*k : y - 7*k, `${n} ${m.toFixed(2).replace('.',',')}`, 16*k, 'end', cor.sobre, 600);
+    const y = Y(m), baixo = L !== null && L >= m && L - m < (celular ? 24*k/H*(hi - lo) : .32), v = m.toFixed(2).replace('.',','), comp = (celular ? 66 : 96)*k, x = gx - fx - 8*k;
+    R(gx - fx - comp, y - k, comp, 2*k, cor.sobre);
+    if (celular) { T(x, baixo ? y + 17*k : y - 7*k, n, 16*k, 'end', cor.sobre, 600); T(x, baixo ? y + 33*k : y + 17*k, v, 16*k, 'end', cor.sobre, 600); }
+    else T(x, baixo ? y + 17*k : y - 7*k, `${n} ${v}`, 16*k, 'end', cor.sobre, 600);
   }
   return o;
 }
@@ -476,7 +478,7 @@ function heroi() {
   const a = $('agora'), cor = CORES[E.sit], c = $('cena'), W = c.clientWidth, H = c.clientHeight;
   a.style.setProperty('--chao', cor.chao); a.style.setProperty('--sobre', cor.sobre);
   c.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  c.innerHTML = E.u ? svg(cena(W, H, E.u[1]/100, W > 800 ? 1.5 : 1, cor, Math.max(16, (W - 1120)/2), W > 800 ? (W - Math.min(1120, W - 32))/2 + 470 : W*.56)) : '';
+  c.innerHTML = E.u ? svg(cena(W, H, E.u[1]/100, W > 800 ? 1.5 : W < 350 ? .9 : 1, cor, Math.max(16, (W - 1120)/2), W > 800 ? (W - Math.min(1120, W - 32))/2 + 470 : W*.56)) : '';
 }
 function topo() {
   const {u, us, uf, ag} = E;
