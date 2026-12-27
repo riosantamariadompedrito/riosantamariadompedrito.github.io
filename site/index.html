@@ -52,12 +52,14 @@ const CFG = {
   url: '{{URL}}',              // endereço público do site; vazio na prévia
   versao: '{{VERSAO}}',         // preenchida na montagem; se mudar, a página aberta recarrega
   previa: false,               // true: dados congelados e exemplos das outras situações
+  equipe: false,               // a montagem liga na página /equipe
   teste: true,                 // mostra "Versão de teste" até a Defesa Civil validar
   cadastro: true,              // avisar que a água chegou e receber avisos pelo endereço (além do pedido de ajuda)
   whatsapp: '5553999061692',   // número que recebe os cadastros
   whatsappNome: 'Defesa Civil de Dom Pedrito',
   cadastroConfirmado: false    // true quando a Defesa Civil aceitar; antes disso só o pedido de ajuda aparece
 };
+if (!CFG.equipe && !CFG.previa && /[?&]equipe(?=[=&]|$)/.test(location.search)) location.replace('equipe/');
 </script>
 </head>
 <body>
@@ -308,11 +310,13 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
 .azul :focus-visible{outline-color:#fff}
 .diz{min-height:1.5em;font-weight:600}
 #como{font-weight:600}
+/*equipe*/
 #carta{display:block;width:100%;max-width:360px;height:auto;margin-top:18px;box-shadow:0 10px 30px rgba(0,18,44,.45)}
 #codigo{display:block;background:#0b3a6b;padding:14px;border-radius:6px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin-top:10px}
 #estacoes{display:grid;grid-template-columns:auto auto;gap:0 20px;margin:12px 0 0}
 #estacoes dt,#estacoes dd{margin:0;padding:9px 0;border-top:1px solid rgba(255,255,255,.3)}
 #estacoes dd{font-weight:600;text-align:right}
+/*/equipe*/
 @media(min-width:800px){.azul .duas{grid-template-columns:1fr 1fr}}
 </style>
 <section class="banda azul" id="partilha">
@@ -330,11 +334,11 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
   </div>
 </section>
 
-<!-- só aparece no endereço da equipe: /equipe -->
-<section class="banda azul" id="equipe" hidden>
+<!--equipe-->
+<section class="banda azul" id="equipe">
   <div class="miolo">
     <h2>Área da Defesa Civil e da Prefeitura</h2>
-    <p>Esta parte só aparece neste endereço. <a href="./">Ver a página do público</a></p>
+    <p>Esta parte só aparece neste endereço. <a href="./">Ver a página do público</a> <a href="#" id="sair" hidden style="margin-left:14px">Sair deste aparelho</a></p>
     <p class="diz" role="status"></p>
     <div class="duas">
       <div>
@@ -359,6 +363,7 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
     </div>
   </div>
 </section>
+<!--/equipe-->
 
 <style>
 #fontes{font-size:16px}
@@ -391,7 +396,6 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
 const $ = id => document.getElementById(id);
 const publico = /^https?:/.test(CFG.url);
 const SITE = publico ? CFG.url : '';
-const EQUIPE = CFG.previa || new URLSearchParams(location.search).has('equipe');   // área da Defesa Civil e da Prefeitura
 const NOMES = {normal:'Normal', atencao:'Atenção', alerta:'Alerta', inundacao:'Inundação', semdado:'Sem medição recente'};
 const CORES = {
   /* a água muda de cor com o nível: azul, amarelo, laranja, vermelho */
@@ -606,9 +610,9 @@ function tabela() {
   $('linhas').innerHTML = v.reverse().map(p => `<tr><td>${semana(p[0])} ${data(p[0])}, ${hora(p[0])}${novas.includes(p) ? ' (Defesa Civil RS)' : ''}</td><td>${metros(p[1])} m</td><td>${NOMES[situ(p[1])]}</td></tr>`).join('');
 }
 
+/*equipe*/
 /* área da equipe: as duas estações lado a lado */
 function estacoes() {
-  if (!EQUIPE) return;
   const {us, uf, ag, r, caso} = E, d = D.defesa, q = p => p ? `${metros(p[1])} m<br>${hora(p[0])} de ${dia(p[0], ag)}, ${ha(ag - p[0])}` : 'sem leitura';
   const L = [['SACE, medição oficial', q(us)], ['Defesa Civil RS, corrigida para a régua do SACE', q(uf)]];
   if (d.altitude_m && !E.exemplo) L.push(['Defesa Civil RS, altitude da água', `${String(d.altitude_m).replace('.', ',')} m`]);
@@ -617,6 +621,7 @@ function estacoes() {
   L.push(['Última coleta do site', `${hora(D.gerado_em)} de ${dia(D.gerado_em, ag)}`]);
   $('estacoes').innerHTML = L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 }
+/*/equipe*/
 
 /* textos para compartilhar */
 const link = () => publico ? SITE : '(o endereço do site entra aqui)';
@@ -625,14 +630,17 @@ function mensagem() {
   if (!u) return `Rio Santa Maria Dom Pedrito: sem medição recente. Em perigo, ligue 193.\n${link()}`;
   return `*Rio Santa Maria Dom Pedrito*\n*${metros(u[1])} m, ${NOMES[E.sit].toLowerCase()}*\nMedição das ${hora(u[0])} de ${data(u[0])}. ${E.rel}. ${E.tend ? E.tend + '.' : ''}\n\nVeja o nível de agora: ${link()}\nPrecisa de ajuda? Ligue 193 ou peça aqui: ${publico ? SITE + '#ajuda' : link()}`;
 }
+/*equipe*/
 const FONTE = () => E.fonte === 'defesa' ? 'Defesa Civil RS, na régua do SACE' : 'SACE, Serviço Geológico do Brasil';
 const legenda = () => mensagem().replace(/\*/g, '') + `\n\nFonte: ${FONTE()}.\n#DomPedrito #RioSantaMaria #DefesaCivil`;
+/*/equipe*/
 const aviso = t => document.querySelectorAll('.diz').forEach(e => e.textContent = t);
 async function copia(txt, onde) {
   try { await navigator.clipboard.writeText(txt); aviso(onde); } catch (e) { aviso('Não deu para copiar. Selecione o texto e copie.'); }
   setTimeout(() => aviso(''), 4000);
 }
 $('copia').onclick = () => copia(mensagem(), 'Mensagem copiada.');
+/*equipe*/
 $('legenda').onclick = () => copia(legenda(), 'Legenda copiada.');
 $('copia2').onclick = () => copia($('codigo').textContent, 'Código copiado.');
 
@@ -653,7 +661,6 @@ function qr(x, X, Y, T, cod) {
   x.fillStyle = '#000'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(X + (j + 4)*m, Y + (i + 4)*m, m + .6, m + .6);
 }
 function carta() {
-  if (!EQUIPE) return;
   const c = $('carta'), [fmt, cod] = $('formato').value.split(':'), folha = fmt === 'cartaz' || fmt === 'placa', [W, H] = TAM[fmt], x = c.getContext('2d'), T = '"Barlow Condensed","Arial Narrow",sans-serif', B = 'Barlow,sans-serif';
   c.width = W; c.height = H; const sem = !E.u && !folha && fmt !== 'qr';
   $('baixa').disabled = sem; $('baixa').style.opacity = sem ? .5 : 1;
@@ -683,7 +690,7 @@ function carta() {
   escreve(x, (E.exemplo ? 'EXEMPLO, não é a situação real. ' : CFG.teste ? 'Versão de teste. ' : '') + `Fonte: ${FONTE()}.`, 60, alt + (fmt === 'story' ? 290 : 282), 27, 400, '#14191c', B, 960);
 }
 $('formato').onchange = carta;
-if (EQUIPE) { const q = document.createElement('script'); q.src = 'qrcode.js'; q.onload = () => E && carta(); document.head.append(q); }
+{ const q = document.createElement('script'); q.src = 'qrcode.js'; q.onload = () => E && carta(); document.head.append(q); }
 $('baixa').onclick = async () => {
   const p = partes(E.u ? E.u[0] : E.ag), nome = `rio-santa-maria-${p.year}-${p.month}-${p.day}-${p.hour}h${p.minute}-${$('formato').value.replace(':', '-')}.png`;
   const b = await new Promise(r => $('carta').toBlob(r, 'image/png'));
@@ -693,6 +700,7 @@ $('baixa').onclick = async () => {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
+/*/equipe*/
 
 /* ações pelo WhatsApp: avisar da água, pedir ajuda, receber avisos */
 const NUM = CFG.whatsapp.replace(/^55(\d\d)(\d{5})(\d{4})$/, '($1) $2-$3');
@@ -807,7 +815,7 @@ function mostra() {
   else if (ex && ex !== 'placa') { const [u, r] = {normal:[424,0], atencao:[968,8], alerta:[1046,11], baixando:[1085,-6]}[ex], f = ult(D.sace.serie)[0], g = s => s.map(([t]) => [t, Math.round(Math.min(1240, Math.max(410, u + r*(t - f)/3600)))]); d = {...D, sace:{...D.sace, serie:g(D.sace.serie)}, defesa:{...D.defesa, serie:g(D.defesa.serie)}}; }
   E = calcula(d, ag); E.exemplo = !!ex;
   P = ex === 'placa' ? {id:'exemplo', nome:'Placa de exemplo', cota_cm:1150} : PONTOS.find(p => p.id === new URLSearchParams(location.search).get('p')) || null;
-  topo(); heroi(); placa(); ajuda(); preparaAcao(); frase(); curva(); tabela(); estacoes();
+  topo(); heroi(); placa(); ajuda(); preparaAcao(); frase(); curva(); tabela();
   $('selo').hidden = !(ex || CFG.teste); $('selo').textContent = ex ? 'Exemplo, não é a situação real' : 'Versão de teste';
   const g = serieGrafico(); $('nota').textContent = !g.cauda.length ? 'Medições do SACE a cada 15 minutos.' : g.s.length ? 'Linha cheia: SACE. Pontilhado no fim: estação da Defesa Civil RS, mais atualizada.' : 'Leituras da estação da Defesa Civil RS, na régua do SACE.';
   const c = d.sace; $('chuva').textContent = !ex && c.chuva24 !== null && c.chuva24 !== undefined ? `Choveu ${String(c.chuva72).replace('.',',')} mm em três dias na estação, ${String(c.chuva24).replace('.',',')} mm nas últimas 24 horas.` : '';
@@ -815,7 +823,9 @@ function mostra() {
   $('passos').innerHTML = FAZER[E.sit].map(t => `<li>${t}</li>`).join('');
   $('volta').hidden = !(E.sit === 'inundacao' || E.s.concat(E.cauda).some(p => p[1] >= 1100));
   $('zap').href = 'https://wa.me/?text=' + encodeURIComponent(mensagem());
-  carta();
+/*equipe*/
+  estacoes(); carta();
+/*/equipe*/
 }
 async function busca() {
   const corta = new AbortController(), limite = setTimeout(() => corta.abort(), 12000);
@@ -839,18 +849,26 @@ $('destino').innerHTML = `Sua mensagem vai para<b>${NUM}</b>${CFG.whatsappNome},
 $('pede-num').textContent = `Vai para ${NUM}, ${CFG.whatsappNome}`; ajuda();
 const ACOES = CFG.cadastro && CFG.cadastroConfirmado;
 $('acao').hidden = !ACOES; $('confirma').hidden = CFG.cadastroConfirmado; preparaAcao();
-fetch('pontos.json').then(r => r.json()).then(l => { PONTOS = l; const s = $('formato'); l.forEach(p => s.add(new Option('Placa: ' + p.nome, 'placa:' + p.id))); if (CFG.previa) s.add(new Option('Placa de um ponto (exemplo)', 'placa:exemplo')); if (E) mostra(); }).catch(() => {});
+fetch('pontos.json').then(r => r.json()).then(l => { PONTOS = l;
+/*equipe*/
+  const s = $('formato'); l.forEach(p => s.add(new Option('Placa: ' + p.nome, 'placa:' + p.id))); if (CFG.previa) s.add(new Option('Placa de um ponto (exemplo)', 'placa:exemplo'));
+/*/equipe*/
+  if (E) mostra(); }).catch(() => {});
+/*equipe*/
 $('codigo').textContent = `<iframe src="${publico ? SITE : 'https://ENDERECO-DO-SITE/'}?quadro" title="Rio Santa Maria Dom Pedrito" style="width:100%;height:780px;border:0"></iframe>`;
+/*/equipe*/
 if (CFG.teste) $('legal').textContent = 'Versão de teste, ainda não validada pela Defesa Civil de Dom Pedrito. Este app não substitui as ordens da Defesa Civil.';
-if (/[?&]quadro/.test(location.search)) { document.body.style.padding = 0; for (const i of ['grafico','fazer','ajuda','acao','partilha','equipe','fontes','barra']) $(i).hidden = true; }
-else if (EQUIPE) {
-  $('equipe').hidden = false; $('hora').after($('equipe'));
+if (/[?&]quadro/.test(location.search)) { document.body.style.padding = 0; for (const i of ['grafico','fazer','ajuda','acao','partilha','fontes','barra']) $(i).hidden = true; }
+/*equipe*/
+else {
+  $('hora').after($('equipe'));
   $('chegam').textContent = `Chegam no WhatsApp ${NUM}, com a localização ou o endereço, quantas pessoas são e até onde a água está. O site não guarda cópia.`;
   if (!CFG.previa) { $('barra').hidden = true; document.body.style.padding = 0; }
+  if (window.entrou) { $('sair').hidden = false; $('sair').onclick = ev => { ev.preventDefault(); try { localStorage.removeItem('equipe'); sessionStorage.removeItem('equipe'); } catch (e) {} location.reload(); }; }
 }
+/*/equipe*/
 /* atalho na tela do celular */
 let convite = null;
-if (EQUIPE && document.querySelector('link[rel=manifest]')) document.querySelector('link[rel=manifest]').href = 'equipe.webmanifest';   // o atalho da equipe abre na área da equipe
 $('atalho').hidden = CFG.previa || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); convite = ev; });
 addEventListener('appinstalled', () => $('atalho').hidden = true);
@@ -864,8 +882,10 @@ $('salva').onclick = async () => {
 };
 $('exemplo').onchange = mostra;
 let largura = 0; const vigia = new ResizeObserver(() => { const w = $('cena').clientWidth; if (E && w !== largura) { largura = w; heroi(); curva(); } }); vigia.observe($('cena'));
+/*equipe*/
 if (document.fonts) Promise.all(['700 90px "Barlow Condensed"','600 30px "Barlow Condensed"','600 30px Barlow','400 30px Barlow'].map(f => document.fonts.load(f))).then(() => E && carta()).catch(() => {});
 addEventListener('load', () => E && carta());
+/*/equipe*/
 busca().then(() => { if (CFG.previa && D) { $('previa').hidden = false; $('previa-txt').textContent = `Prévia com dados reais congelados às ${hora(D.gerado_em)} de ${data(D.gerado_em)}. Não se atualiza. A mensagem de ajuda chega de verdade na Defesa Civil.`; } });
 if (!CFG.previa) {
   setInterval(() => document.hidden || busca(), 120000);

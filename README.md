@@ -28,7 +28,7 @@ A leitura da Defesa Civil é corrigida a cada coleta pela última hora em que as
 ## Como funciona
 
 - `coletor/coleta.py` lê as duas fontes e grava `dados.json`. Se uma falhar, mantém a última medição boa com a hora original.
-- `coletor/monta.py` prepara a pasta do site com o endereço público.
+- `coletor/monta.py` prepara a pasta do site: a página do público e a área da equipe, com senha.
 - `coletor/historico.py` guarda todas as medições do SACE em `historico/`, uma vez por dia. O SACE só mostra cerca de 15 dias.
 - `.github/workflows/atualiza.yml` roda a coleta a cada 10 minutos e atualiza o site. Cada execução chama a próxima; o agendador do GitHub, que atrasa muito em repositório novo, só recomeça a corrente se ela parar. Para desligar: aba Actions, "Atualiza o nível do rio", menu "...", "Disable workflow".
 - `.github/workflows/historico.yml` guarda o histórico e falha se o SACE parar por mais de 12 horas, o que gera um e-mail para o dono do repositório.
@@ -45,7 +45,15 @@ No bloco `CFG`, no começo do arquivo:
 
 ## Área da equipe
 
-O endereço do site com `/equipe` no fim abre a área da Defesa Civil e da Prefeitura: imagens para redes, legenda, cartaz, QR code, código para o site da Prefeitura e a situação das duas estações. A página do público não mostra nada disso. Não tem senha: quem tiver o endereço abre. Por isso ali só há ferramentas feitas com dados públicos, nenhum pedido de ajuda nem dado de pessoas.
+O endereço do site com `/equipe` no fim abre a área da Defesa Civil e da Prefeitura: imagens para redes, legenda, cartaz, QR code, código para o site da Prefeitura e a situação das duas estações. A página do público não traz nada disso, nem no código.
+
+A senha fica guardada no GitHub, em Settings, Secrets and variables, Actions, com o nome `SENHA_EQUIPE`. Ela nunca aparece nos arquivos nem nos registros. Com ela, a página sai cifrada e só abre com a senha.
+
+- **Trocar:** nessa mesma tela, no lápis ao lado de `SENHA_EQUIPE`. Vale na atualização seguinte, em cerca de 10 minutos, e todos os aparelhos pedem a senha nova.
+- **Tirar:** apague o `SENHA_EQUIPE`. A área volta a abrir sem senha.
+- **Esqueceu:** o GitHub não mostra a senha guardada. Troque por outra.
+
+É uma senha só, igual para toda a equipe. Use uma longa: quem baixar a página pode tentar adivinhar sem limite de vezes. Este código é público, e ali só há ferramentas feitas com dados públicos: não coloque pedidos de ajuda nem dados de pessoas nessa área.
 
 ## Pedido de ajuda
 
@@ -68,7 +76,7 @@ O site não guarda dados de ninguém. As mensagens abrem no WhatsApp da própria
 ## Testes
 
 ```
-python3 -m unittest testes/test_coleta.py
+python3 -m unittest testes/test_coleta.py testes/test_monta.py
 ```
 
 Fontes Barlow e Barlow Condensed sob licença OFL (`site/fontes/LICENCA-OFL.txt`). Gerador de QR code de Kazuhiko Arase, licença MIT (`site/qrcode.js`).

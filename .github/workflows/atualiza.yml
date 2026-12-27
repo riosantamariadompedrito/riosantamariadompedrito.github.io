@@ -37,10 +37,11 @@ jobs:
         uses: actions/configure-pages@v6
       - name: Testa o coletor
         if: github.event_name == 'push'
-        run: python3 -m unittest testes/test_coleta.py
+        run: python3 -m unittest testes/test_coleta.py testes/test_monta.py
       - name: Coleta as medições e monta o site
         env:
           ENDERECO: ${{ steps.pages.outputs.base_url }}
+          SENHA_EQUIPE: ${{ secrets.SENHA_EQUIPE }}   # criada em Settings, Secrets and variables, Actions
         run: |
           python3 coletor/monta.py --saida pronto --url "$ENDERECO/" --versao "${GITHUB_SHA::7}"
           python3 coletor/coleta.py --saida pronto/dados.json --anterior "$ENDERECO/dados.json" --versao "${GITHUB_SHA::7}"

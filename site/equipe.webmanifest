@@ -2,7 +2,7 @@
   "name": "Rio Santa Maria Dom Pedrito: equipe",
   "short_name": "Rio equipe",
   "lang": "pt-BR",
-  "start_url": "./?equipe",
+  "start_url": "./equipe/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#1f74c7",
