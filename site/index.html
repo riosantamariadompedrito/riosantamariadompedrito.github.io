@@ -350,6 +350,7 @@ td:nth-child(2),th:nth-child(2){text-align:right;padding-right:24px}
     </div>
     <div>
       <p><b>Cotas:</b> atenção 9,40 m, alerta 10,20 m, inundação 11,00 m.</p>
+      <p style="margin-top:10px"><b>Cores:</b> verde, amarelo, laranja e vermelho, como na norma internacional de alertas (ISO 22324) e nos avisos da Defesa Civil RS.</p>
       <p style="margin-top:10px"><b>Alertas oficiais em vigor:</b> <a href="https://prepara.rs.gov.br/elnino">prepara.rs.gov.br/elnino</a>.</p>
       <p style="margin-top:10px" id="legal">Este app não substitui as ordens da Defesa Civil.</p>
     </div>
@@ -367,11 +368,13 @@ const SITE = publico ? CFG.url : '';
 const NOMES = {normal:'Normal', atencao:'Atenção', alerta:'Alerta', inundacao:'Inundação', semdado:'Sem medição recente'};
 const CORES = {
   /* a água muda de cor com o nível: azul, amarelo, laranja, vermelho */
-  normal:   {chao:'#1f74c7', sobre:'#ffffff', agua:'rgba(0,48,146,.66)'},
-  atencao:  {chao:'#ffd02b', sobre:'#1d1700', agua:'rgba(218,142,0,.56)'},
-  alerta:   {chao:'#fb9130', sobre:'#1f0e00', agua:'rgba(204,74,0,.56)'},
-  inundacao:{chao:'#c3161f', sobre:'#ffffff', agua:'rgba(86,0,10,.62)'},
-  semdado:  {chao:'#33393d', sobre:'#ffffff', agua:'rgba(0,0,0,0)'}
+  // verde, amarelo, laranja e vermelho: norma internacional de alertas por cor (ISO 22324), a mesma escala da Defesa Civil RS
+  normal:   {chao:'#00823b', sobre:'#ffffff', agua:'rgba(0,48,146,.66)', mar:'#1f74c7'},   // no nível normal a água é azul
+  atencao:  {chao:'#ffdd00', sobre:'#1d1700', agua:'rgba(200,162,0,.55)'},
+  alerta:   {chao:'#ff8c00', sobre:'#1f0e00', agua:'rgba(196,84,0,.55)'},
+  inundacao:{chao:'#d3121b', sobre:'#ffffff', agua:'rgba(86,0,10,.62)'},
+  semdado:  {chao:'#4b5459', sobre:'#ffffff', agua:'rgba(0,0,0,0)'},                       // cinza: sem informação
+  info:     {chao:'#1f74c7', sobre:'#ffffff', agua:'rgba(0,48,146,.66)'}                    // azul: cartaz e placas, que só informam
 };
 const COTAS = [['Inundação',11],['Alerta',10.2],['Atenção',9.4]];
 const FAZER = {
@@ -430,11 +433,14 @@ function calcula(d, ag) {
   return e;
 }
 
+const FAIXAS = [['normal', -9, 9.4], ['atencao', 9.4, 10.2], ['alerta', 10.2, 11], ['inundacao', 11, 99]];
 /* desenho da régua: a mesma lista de formas serve para a tela (SVG) e para a imagem (canvas) */
 function cena(W, H, L, k, cor, margem, livre) {   // livre: x onde acaba a coluna de texto
-  const o = [], hi = L === null ? 13.5 : Math.max(13.5, L + 1.2), lo = L === null ? 8 : Math.min(8, L - .8);
-  const Y = m => (hi - m)/(hi - lo)*H, gw = 58*k, gx = W - gw - margem;
+  const o = [], hi = L === null ? 13.5 : Math.max(13.5, L + 1.2), lo = L === null ? 8 : Math.max(0, Math.min(8, L - 2.5));
+  const Y = m => (hi - m)/(hi - lo)*H, gw = 58*k, gx = W - gw - margem, fx = 14*k;   // fx: faixa com as cores de alerta, colada na régua
   const R = (x, y, w, h, f) => o.push({t:'r', x, y, w, h, f}), T = (x, y, s, z, a, f, p) => o.push({t:'t', x, y, s, z, a, f, p});
+  const onda = a => { let p = `M${a} ${Y(L)}`; for (let x = a; x < W; x += 40*k) p += `q${10*k} ${-6*k} ${20*k} 0t${20*k} 0`; return p; };
+  if (L !== null && cor.mar) o.push({t:'p', d:`${onda(0)}V${H}H0Z`, f:cor.mar});
   R(gx, 0, gw, H, '#ffffff');
   for (let c = Math.floor(lo*10); c <= hi*10; c++) {
     const y = Y((c + 1)/10), h = Y(c/10) - y, m = c%10 === 0;
@@ -442,13 +448,15 @@ function cena(W, H, L, k, cor, margem, livre) {   // livre: x onde acaba a colun
     if (m) { R(gx, Y(c/10) - k, gw, 2*k, '#15191c'); T(gx + gw - 6*k, Y(c/10) - 6*k, String(c/10), 30*k, 'end', '#15191c', 700); }
   }
   if (L !== null) {
-    const y = Y(L), onda = a => { let p = `M${a} ${y}`; for (let x = a; x < W; x += 40*k) p += `q${10*k} ${-6*k} ${20*k} 0t${20*k} 0`; return p; };
-    o.push({t:'p', d:`${onda(0)}V${H}H0Z`, f:cor.agua}, {t:'p', d:onda(Math.round(livre/(40*k))*40*k), s:cor.sobre, w:2.5*k}, {t:'p', d:`M${gx - 3*k} ${y}l${-14*k} ${-9*k}v${18*k}z`, f:cor.sobre});
+    const y = Y(L);
+    o.push({t:'p', d:`${onda(0)}V${H}H0Z`, f:cor.agua}, {t:'p', d:onda(Math.round(livre/(40*k))*40*k), s:cor.sobre, w:2.5*k}, {t:'p', d:`M${gx - fx - 3*k} ${y}l${-14*k} ${-9*k}v${18*k}z`, f:cor.sobre});
   }
+  R(gx - fx, 0, fx, H, '#ffffff');
+  for (const [n, de, ate] of FAIXAS) { const y = Math.max(0, Y(ate)), b = Math.min(H, Y(de)); if (b > y) R(gx - fx + 2*k, y, fx - 4*k, b - y, CORES[n].chao); }
   for (const [n, m] of COTAS) {
     const y = Y(m), baixo = L !== null && L >= m && L - m < .32;
-    R(gx - 96*k, y - k, 96*k, 2*k, cor.sobre);
-    T(gx - 8*k, baixo ? y + 17*k : y - 7*k, `${n} ${m.toFixed(2).replace('.',',')}`, 16*k, 'end', cor.sobre, 600);
+    R(gx - fx - 96*k, y - k, 96*k, 2*k, cor.sobre);
+    T(gx - fx - 8*k, baixo ? y + 17*k : y - 7*k, `${n} ${m.toFixed(2).replace('.',',')}`, 16*k, 'end', cor.sobre, 600);
   }
   return o;
 }
@@ -608,7 +616,7 @@ function carta() {
   $('baixa').disabled = sem; $('baixa').style.opacity = sem ? .5 : 1;
   if (fmt === 'qr') { qr(x, 0, 0, W); return; }
   if (folha) {
-    const cor = CORES.normal, pt = cod ? PONTOS.find(p => p.id === cod) || {id:cod, nome:'Placa de exemplo', cota_cm:1150} : null, L = pt && pt.cota_cm ? pt.cota_cm/100 : null;
+    const cor = CORES.info, pt = cod ? PONTOS.find(p => p.id === cod) || {id:cod, nome:'Placa de exemplo', cota_cm:1150} : null, L = pt && pt.cota_cm ? pt.cota_cm/100 : null;
     x.fillStyle = cor.chao; x.fillRect(0, 0, W, H); pinta(x, cena(W, H, 8.95, 2.9, cor, 0, 0));
     let y = escreve(x, pt ? 'A água chegou aqui?' : 'O rio está subindo?', 80, 60, 140, 700, '#fff', T, 720);
     qr(x, 80, y + 44, 600, cod); y += 650;

@@ -13,6 +13,8 @@ Site para celular que mostra o nível do rio Santa Maria em Dom Pedrito (RS), se
 
 Cotas do SACE: atenção 9,40 m, alerta 10,20 m, inundação 11,00 m.
 
+Cores: verde (normal), amarelo (atenção), laranja (alerta) e vermelho (inundação), como na ISO 22324 e nos avisos da Defesa Civil RS. No nível normal a água é azul. Cinza quer dizer sem medição.
+
 Qual leitura aparece no site:
 
 - Sempre a mais nova das duas estações, na régua do SACE, com a hora em destaque. Se uma parar, a outra segue sozinha.
